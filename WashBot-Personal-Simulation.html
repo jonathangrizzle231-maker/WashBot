@@ -1,0 +1,2859 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#163d39">
+  <title>WashBot Personal — local simulator</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink:#172b2a; --text:#334746; --muted:#657978; --line:#dce8e4;
+  --canvas:#f3f7f5; --surface:#ffffff; --brand:#165d52; --dark:#163d39;
+  --mint:#d9eee5; --lime:#c3ec9a; --warn:#8b5109; --warn-bg:#fff2d9;
+  --danger:#9b3030; --danger-bg:#ffe5e3; --radius:18px;
+  --shadow:0 7px 24px rgba(24,61,54,.055);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.52;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--canvas);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #3b997d;outline-offset:2px}
+button[disabled]{opacity:.5;cursor:not-allowed}
+[hidden]{display:none!important}
+.skip-link{position:absolute;left:10px;top:-100px;background:white;color:var(--ink);padding:14px;z-index:10}
+.skip-link:focus{top:8px}
+.shell{max-width:1060px;margin:auto;min-height:100vh;padding-bottom:80px}
+.brandbar{background:var(--dark);color:white;display:flex;align-items:center;padding:18px 20px;gap:12px}
+.brand-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--lime);color:var(--dark);font-size:23px;font-weight:850;letter-spacing:-2px}
+.brand{display:flex;flex-direction:column;min-width:0;flex:1}
+.brand strong{font-size:19px;letter-spacing:-.4px;line-height:1.2}
+.brand span{font-size:12px;color:#bdd6cc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.mode{background:#28554a;color:#e1f7df;display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:100px;font-size:11px;font-weight:650;white-space:nowrap}
+.mode span{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.tabs{position:fixed;z-index:3;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 3px max(env(safe-area-inset-bottom,0px),6px);box-shadow:0 -8px 26px #102e2910}
+.tab{border:0;background:transparent;padding:8px 1px 6px;font-size:11px;font-weight:650;display:flex;align-items:center;flex-direction:column;gap:4px;color:var(--muted);border-radius:12px}
+.tab span{font-size:23px;line-height:24px;font-weight:600}
+.tab.active{color:var(--brand);background:var(--mint)}
+main{padding:20px 16px 12px;outline:none}
+h1,h2,h3,p{margin:0}
+h1{color:var(--ink);font-size:27px;line-height:1.15;letter-spacing:-.9px;margin-bottom:5px;font-weight:790}
+h2{color:var(--ink);font-size:17px;line-height:1.35;font-weight:750;letter-spacing:-.3px}
+h3{font-size:15px;color:var(--ink)}
+.subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+.section-header{margin-bottom:18px}
+.hero{background:linear-gradient(125deg,#164c43,#225f52);color:#f7fff8;border:0;border-radius:24px;padding:22px;position:relative;overflow:hidden;isolation:isolate;margin-bottom:14px}
+.hero:after{content:"";position:absolute;right:-45px;top:-45px;width:150px;height:150px;border:32px solid #ffffff13;border-radius:50%;z-index:-1}
+.hero h1{color:white;max-width:400px;font-size:clamp(25px,5vw,36px)}
+.hero p{color:#e1f0e8;margin:8px 0 17px;max-width:420px;font-size:14px}
+.hero .primary{background:var(--lime);color:var(--dark);border-color:var(--lime)}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.metric{padding:14px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.metric .label{font-size:12px;color:var(--muted);font-weight:600}
+.metric .number{font-size:29px;line-height:1.25;letter-spacing:-.6px;color:var(--ink);font-weight:780;margin-top:5px;font-variant-numeric:tabular-nums}
+.metric .description{font-size:11px;color:var(--muted);margin-top:4px}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:17px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:12px}
+.card p + p{margin-top:9px}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.field-label{color:var(--ink);font-size:13px;font-weight:700}
+.input,textarea,select{width:100%;min-width:0;background:#fcfefd;color:var(--ink);padding:12px;border:1px solid #cfdcd8;border-radius:11px;line-height:1.4;min-height:44px}
+input::placeholder,textarea::placeholder{color:#879390}
+textarea{resize:vertical;min-height:100px}
+.small{font-size:12px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.primary,.secondary,.danger,.text-btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;font-weight:700;font-size:14px;line-height:1.3;padding:12px 14px;border-radius:11px;min-height:44px;border:1px solid}
+.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.secondary{background:#fff;color:var(--brand);border-color:#c9ddd6}
+.danger{background:#fff;color:var(--danger);border-color:#e6b4b0}
+.text-btn{background:transparent;border-color:transparent;color:var(--brand);padding:9px 4px}
+.primary:hover{filter:brightness(1.09)}
+.secondary:hover,.text-btn:hover{background:var(--mint)}
+.danger:hover{background:var(--danger-bg)}
+.full{width:100%}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions>*{flex:1 1 auto}
+.notice{padding:12px 14px;background:#e3f3e7;color:#256649;border:1px solid #a9d6b7;border-radius:13px;margin-bottom:12px;font-size:13px}
+.notice.error{background:var(--danger-bg);color:var(--danger);border-color:#efb9b5}
+.callout{border-radius:12px;padding:12px;background:#f5f9f7;border:1px solid var(--line);font-size:12px;margin:10px 0}
+.callout.warning{background:var(--warn-bg);border-color:#f4d49c;color:var(--warn)}
+.badge{border-radius:100px;padding:4px 9px;white-space:nowrap;display:inline-block;font-size:11px;color:#526664;background:#eef2ef;font-weight:700}
+.badge.good{background:#dcf3df;color:#21613e}.badge.blue{background:#e2eef8;color:#255b8a}.badge.warn{background:#fff0d6;color:#8b5109}.badge.bad{background:#ffe5e3;color:#9b3030}
+.list{display:flex;flex-direction:column}
+.list-row{padding:12px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-width:0}
+.list-row:last-child{border-bottom:0;padding-bottom:0}
+.list-row:first-child{padding-top:0}
+.name-wrap{min-width:0;flex:1}
+.name-wrap strong{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.name-wrap .small{overflow-wrap:anywhere}
+.avatar{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--mint);color:var(--brand);font-weight:750}
+.empty{padding:22px 10px;text-align:center;color:var(--muted);background:#f8fbf9;border:1px dashed #d0ded6;border-radius:14px;font-size:13px}
+.empty strong{color:var(--ink);display:block;margin-bottom:4px}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text);padding:11px 12px;background:#f7faf8;border:1px solid var(--line);border-radius:12px}
+.check input{width:19px;height:19px;accent-color:var(--brand);flex:none;margin-top:2px}
+.preview-box{border-radius:15px;padding:15px;background:#eaf2ec;color:#273b34;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail-row{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.detail-row:last-child{border-bottom:0}
+.detail-row strong{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.contact-card{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:10px;background:#fff}
+.contact-card .card-title{margin-bottom:8px}
+.contact-card .actions{gap:6px}
+.contact-card .actions button{font-size:12px;padding:8px 10px;min-height:40px;flex:1 1 28%}
+.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tier{background:#f6faf8;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.tier strong{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink);display:block}
+.tier span{font-size:11px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+summary{cursor:pointer;color:var(--ink);font-weight:700;font-size:14px}
+details[open] summary{margin-bottom:12px}
+footer{color:var(--muted);text-align:center;font-size:11px;padding:20px 0}
+@media(min-width:620px){
+  .shell{padding-bottom:0}.brandbar{border-radius:0 0 20px 20px;padding:20px 25px}
+  .tabs{position:sticky;top:0;bottom:auto;left:auto;right:auto;border-radius:0 0 15px 15px;grid-template-columns:repeat(5,1fr);padding:8px;box-shadow:none}
+  .tab{flex-direction:row;justify-content:center;font-size:13px;padding:12px 6px}
+  .tab span{font-size:19px;line-height:20px}
+  main{padding:28px 22px}
+  .metric-grid{grid-template-columns:repeat(4,1fr)}
+  .form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wide{grid-column:1/-1}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .hero{padding:28px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.import-workbook,.import-mapping{display:grid;gap:12px;margin-top:12px}
+.import-mapping .form-grid{gap:10px}
+.import-mapping .field select{font-size:13px}
+.table-scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px;margin-top:7px}
+.import-table{border-collapse:collapse;min-width:100%;font-size:12px;background:#fcfefd}
+.import-table th,.import-table td{text-align:left;padding:9px 11px;min-width:110px;max-width:260px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}
+.import-table th{background:#eaf3ee;color:var(--ink);font-weight:700}
+.import-table th:last-child,.import-table td:last-child{border-right:none}
+.import-table tr:last-child td{border-bottom:none}
+input[type=file]{padding:9px;max-width:100%;font-size:13px}
+input[type=file]::file-selector-button{border:1px solid #c6d8d0;background:#e4f3e8;color:var(--brand);border-radius:8px;font:inherit;font-weight:700;padding:7px 10px;margin-right:8px}
+
+</style>
+  
+  
+  
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <header class="brandbar">
+      <div class="brand-icon" aria-hidden="true">W</div>
+      <div class="brand">
+        <strong>WashBot Personal</strong>
+        <span id="business-name">Your mobile wash</span>
+      </div>
+      <div class="mode"><span></span> Simulation</div>
+    </header>
+    <nav class="tabs" aria-label="Application pages" id="navigation">
+      <button class="tab active" type="button" data-page="dashboard"><span aria-hidden="true">◉</span> Home</button>
+      <button class="tab" type="button" data-page="campaign"><span aria-hidden="true">↗</span> Send</button>
+      <button class="tab" type="button" data-page="customers"><span aria-hidden="true">◎</span> People</button>
+      <button class="tab" type="button" data-page="bookings"><span aria-hidden="true">▤</span> Bookings</button>
+      <button class="tab" type="button" data-page="settings"><span aria-hidden="true">⚙</span> Settings</button>
+    </nav>
+    <main id="main" tabindex="-1">
+      <div id="status" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="page"></section>
+      <footer>Offline simulator · No real SMS or carrier connection.</footer>
+    </main>
+  </div>
+  <noscript><p>JavaScript is required to run this local simulator.</p></noscript>
+<!-- Vendored SAX XML parser license:
+# Blue Oak Model License
+
+Version 1.0.0
+
+## Purpose
+
+This license gives everyone as much permission to work with
+this software as possible, while protecting contributors
+from liability.
+
+## Acceptance
+
+In order to receive this license, you must agree to its
+rules.  The rules of this license are both obligations
+under that agreement and conditions to your license.
+You must not do anything with this software that triggers
+a rule that you cannot or will not follow.
+
+## Copyright
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe that contributor's
+copyright in it.
+
+## Notices
+
+You must ensure that everyone who gets a copy of
+any part of this software from you, with or without
+changes, also gets the text of this license or a link to
+<https://blueoakcouncil.org/license/1.0.0>.
+
+## Excuse
+
+If anyone notifies you in writing that you have not
+complied with [Notices](#notices), you can keep your
+license by taking all practical steps to comply within 30
+days after the notice.  If you do not do so, your license
+ends immediately.
+
+## Patent
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe any patent claims
+they can license or become able to license.
+
+## Reliability
+
+No contributor can revoke this license.
+
+## No Liability
+
+***As far as the law allows, this software comes as is,
+without any warranty or condition, and no contributor
+will be liable to anyone for any damages related to this
+software or this license, under any kind of legal claim.***
+
+-->
+<script>
+;(function (sax) {
+  // wrapper for non-node envs
+  sax.parser = function (strict, opt) {
+    return new SAXParser(strict, opt)
+  }
+  sax.SAXParser = SAXParser
+  sax.SAXStream = SAXStream
+  sax.createStream = createStream
+
+  // When we pass the MAX_BUFFER_LENGTH position, start checking for buffer overruns.
+  // When we check, schedule the next check for MAX_BUFFER_LENGTH - (max(buffer lengths)),
+  // since that's the earliest that a buffer overrun could occur.  This way, checks are
+  // as rare as required, but as often as necessary to ensure never crossing this bound.
+  // Furthermore, buffers are only tested at most once per write(), so passing a very
+  // large string into write() might have undesirable effects, but this is manageable by
+  // the caller, so it is assumed to be safe.  Thus, a call to write() may, in the extreme
+  // edge case, result in creating at most one complete copy of the string passed in.
+  // Set to Infinity to have unlimited buffers.
+  sax.MAX_BUFFER_LENGTH = 64 * 1024
+
+  var buffers = [
+    'comment',
+    'sgmlDecl',
+    'textNode',
+    'tagName',
+    'doctype',
+    'procInstName',
+    'procInstBody',
+    'entity',
+    'attribName',
+    'attribValue',
+    'cdata',
+    'script',
+  ]
+
+  sax.EVENTS = [
+    'text',
+    'processinginstruction',
+    'sgmldeclaration',
+    'doctype',
+    'comment',
+    'opentagstart',
+    'attribute',
+    'opentag',
+    'closetag',
+    'opencdata',
+    'cdata',
+    'closecdata',
+    'error',
+    'end',
+    'ready',
+    'script',
+    'opennamespace',
+    'closenamespace',
+  ]
+
+  function SAXParser(strict, opt) {
+    if (!(this instanceof SAXParser)) {
+      return new SAXParser(strict, opt)
+    }
+
+    var parser = this
+    clearBuffers(parser)
+    parser.q = parser.c = ''
+    parser.bufferCheckPosition = sax.MAX_BUFFER_LENGTH
+    parser.encoding = null;
+    parser.opt = opt || {}
+    parser.opt.lowercase = parser.opt.lowercase || parser.opt.lowercasetags
+    parser.looseCase = parser.opt.lowercase ? 'toLowerCase' : 'toUpperCase'
+    parser.opt.maxEntityCount = parser.opt.maxEntityCount || 512
+    parser.opt.maxEntityDepth = parser.opt.maxEntityDepth || 4
+    parser.entityCount = parser.entityDepth = 0
+    parser.tags = []
+    parser.closed = parser.closedRoot = parser.sawRoot = false
+    parser.tag = parser.error = null
+    parser.strict = !!strict
+    parser.noscript = !!(strict || parser.opt.noscript)
+    parser.state = S.BEGIN
+    parser.strictEntities = parser.opt.strictEntities
+    parser.ENTITIES =
+      parser.strictEntities ?
+        Object.create(sax.XML_ENTITIES)
+      : Object.create(sax.ENTITIES)
+    parser.attribList = []
+
+    // namespaces form a prototype chain.
+    // it always points at the current tag,
+    // which protos to its parent tag.
+    if (parser.opt.xmlns) {
+      parser.ns = Object.create(rootNS)
+    }
+
+    // disallow unquoted attribute values if not otherwise configured
+    // and strict mode is true
+    if (parser.opt.unquotedAttributeValues === undefined) {
+      parser.opt.unquotedAttributeValues = !strict
+    }
+
+    // mostly just for error reporting
+    parser.trackPosition = parser.opt.position !== false
+    if (parser.trackPosition) {
+      parser.position = parser.line = parser.column = 0
+    }
+    emit(parser, 'onready')
+  }
+
+  if (!Object.create) {
+    Object.create = function (o) {
+      function F() {}
+      F.prototype = o
+      var newf = new F()
+      return newf
+    }
+  }
+
+  if (!Object.keys) {
+    Object.keys = function (o) {
+      var a = []
+      for (var i in o) if (o.hasOwnProperty(i)) a.push(i)
+      return a
+    }
+  }
+
+  function checkBufferLength(parser) {
+    var maxAllowed = Math.max(sax.MAX_BUFFER_LENGTH, 10)
+    var maxActual = 0
+    for (var i = 0, l = buffers.length; i < l; i++) {
+      var len = parser[buffers[i]].length
+      if (len > maxAllowed) {
+        // Text/cdata nodes can get big, and since they're buffered,
+        // we can get here under normal conditions.
+        // Avoid issues by emitting the text node now,
+        // so at least it won't get any bigger.
+        switch (buffers[i]) {
+          case 'textNode':
+            closeText(parser)
+            break
+
+          case 'cdata':
+            emitNode(parser, 'oncdata', parser.cdata)
+            parser.cdata = ''
+            break
+
+          case 'script':
+            emitNode(parser, 'onscript', parser.script)
+            parser.script = ''
+            break
+
+          default:
+            error(parser, 'Max buffer length exceeded: ' + buffers[i])
+        }
+      }
+      maxActual = Math.max(maxActual, len)
+    }
+    // schedule the next check for the earliest possible buffer overrun.
+    var m = sax.MAX_BUFFER_LENGTH - maxActual
+    parser.bufferCheckPosition = m + parser.position
+  }
+
+  function clearBuffers(parser) {
+    for (var i = 0, l = buffers.length; i < l; i++) {
+      parser[buffers[i]] = ''
+    }
+  }
+
+  function flushBuffers(parser) {
+    closeText(parser)
+    if (parser.cdata !== '') {
+      emitNode(parser, 'oncdata', parser.cdata)
+      parser.cdata = ''
+    }
+    if (parser.script !== '') {
+      emitNode(parser, 'onscript', parser.script)
+      parser.script = ''
+    }
+  }
+
+  SAXParser.prototype = {
+    end: function () {
+      end(this)
+    },
+    write: write,
+    resume: function () {
+      this.error = null
+      return this
+    },
+    close: function () {
+      return this.write(null)
+    },
+    flush: function () {
+      flushBuffers(this)
+    },
+  }
+
+  var Stream
+  try {
+    Stream = require('stream').Stream
+  } catch (ex) {
+    Stream = function () {}
+  }
+  if (!Stream) Stream = function () {}
+
+  var streamWraps = sax.EVENTS.filter(function (ev) {
+    return ev !== 'error' && ev !== 'end'
+  })
+
+  function createStream(strict, opt) {
+    return new SAXStream(strict, opt)
+  }
+
+  function determineBufferEncoding(data, isEnd) {
+    // BOM-based detection is the most reliable signal when present.
+    if (data.length >= 2) {
+      if (data[0] === 0xff && data[1] === 0xfe) {
+        return 'utf-16le'
+      }
+
+      if (data[0] === 0xfe && data[1] === 0xff) {
+        return 'utf-16be'
+      }
+    }
+
+    if (data.length >= 3 && data[0] === 0xef && data[1] === 0xbb && data[2] === 0xbf) {
+      return 'utf8'
+    }
+
+    if (data.length >= 4) {
+      // XML documents without a BOM still start with "<?xml", which is enough
+      // to distinguish UTF-16LE/BE from UTF-8 by looking at the zero bytes.
+      if (data[0] === 0x3c && data[1] === 0x00 && data[2] === 0x3f && data[3] === 0x00) {
+        return 'utf-16le'
+      }
+
+      if (data[0] === 0x00 && data[1] === 0x3c && data[2] === 0x00 && data[3] === 0x3f) {
+        return 'utf-16be'
+      }
+
+      return 'utf8'
+    }
+
+    return isEnd ? 'utf8' : null
+  }
+
+  function SAXStream(strict, opt) {
+    if (!(this instanceof SAXStream)) {
+      return new SAXStream(strict, opt)
+    }
+
+    Stream.apply(this)
+
+    this._parser = new SAXParser(strict, opt)
+    this.writable = true
+    this.readable = true
+
+    var me = this
+
+    this._parser.onend = function () {
+      me.emit('end')
+    }
+
+    this._parser.onerror = function (er) {
+      me.emit('error', er)
+
+      // if didn't throw, then means error was handled.
+      // go ahead and clear error, so we can write again.
+      me._parser.error = null
+    }
+
+    this._decoder = null
+    this._decoderBuffer = null
+    streamWraps.forEach(function (ev) {
+      Object.defineProperty(me, 'on' + ev, {
+        get: function () {
+          return me._parser['on' + ev]
+        },
+        set: function (h) {
+          if (!h) {
+            me.removeAllListeners(ev)
+            me._parser['on' + ev] = h
+            return h
+          }
+          me.on(ev, h)
+        },
+        enumerable: true,
+        configurable: false,
+      })
+    })
+  }
+
+  SAXStream.prototype = Object.create(Stream.prototype, {
+    constructor: {
+      value: SAXStream,
+    },
+  })
+
+  SAXStream.prototype._decodeBuffer = function (data, isEnd) {
+    if (this._decoderBuffer) {
+      // Keep incomplete leading bytes until we have enough data to infer the
+      // stream encoding, then decode the buffered prefix together with the next chunk.
+      data = Buffer.concat([this._decoderBuffer, data])
+      this._decoderBuffer = null
+    }
+
+    if (!this._decoder) {
+      var encoding = determineBufferEncoding(data, isEnd)
+      if (!encoding) {
+        // A very short first chunk may not contain enough bytes to detect the
+        // encoding yet, so defer decoding until the next write/end call.
+        this._decoderBuffer = data
+        return ''
+      }
+
+      // Store the detected transport encoding so strict mode can compare it
+      // with the optional encoding declared in the XML prolog later on.
+      this._parser.encoding = encoding
+      this._decoder = new TextDecoder(encoding)
+    }
+
+    return this._decoder.decode(data, { stream: !isEnd })
+  }
+
+  SAXStream.prototype.write = function (data) {
+    if (
+      typeof Buffer === 'function' &&
+      typeof Buffer.isBuffer === 'function' &&
+      Buffer.isBuffer(data)
+    ) {
+      data = this._decodeBuffer(data, false)
+    } else if (this._decoderBuffer) {
+      // Flush any buffered binary prefix before handling a string chunk.
+      // This only matters if the caller mixes Buffer and string writes (used in test).
+      var remaining = this._decodeBuffer(Buffer.alloc(0), true)
+      if (remaining) {
+        this._parser.write(remaining)
+        this.emit('data', remaining)
+      }
+    }
+
+    this._parser.write(data.toString())
+    this.emit('data', data)
+    return true
+  }
+
+  SAXStream.prototype.end = function (chunk) {
+    if (chunk && chunk.length) {
+      this.write(chunk)
+    }
+    // Flush any remaining decoded data from the TextDecoder
+    if (this._decoderBuffer) {
+      var finalChunk = this._decodeBuffer(Buffer.alloc(0), true)
+      if (finalChunk) {
+        this._parser.write(finalChunk)
+        this.emit('data', finalChunk)
+      }
+    } else if (this._decoder) {
+      var remaining = this._decoder.decode()
+      if (remaining) {
+        this._parser.write(remaining)
+        this.emit('data', remaining)
+      }
+    }
+    this._parser.end()
+    return true
+  }
+
+  SAXStream.prototype.on = function (ev, handler) {
+    var me = this
+    if (!me._parser['on' + ev] && streamWraps.indexOf(ev) !== -1) {
+      me._parser['on' + ev] = function () {
+        var args =
+          arguments.length === 1 ?
+            [arguments[0]]
+          : Array.apply(null, arguments)
+        args.splice(0, 0, ev)
+        me.emit.apply(me, args)
+      }
+    }
+
+    return Stream.prototype.on.call(me, ev, handler)
+  }
+
+  // this really needs to be replaced with character classes.
+  // XML allows all manner of ridiculous numbers and digits.
+  var CDATAre = /^\[CDATA\[$/i
+  var DOCTYPEre = /^DOCTYPE$/i
+  var XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace'
+  var XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/'
+  var rootNS = { xml: XML_NAMESPACE, xmlns: XMLNS_NAMESPACE }
+
+  // http://www.w3.org/TR/REC-xml/#NT-NameStartChar
+  // This implementation works on strings, a single character at a time
+  // as such, it cannot ever support astral-plane characters (10000-EFFFF)
+  // without a significant breaking change to either this  parser, or the
+  // JavaScript language.  Implementation of an emoji-capable xml parser
+  // is left as an exercise for the reader.
+  var nameStart =
+    /[:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/
+
+  var nameBody =
+    /[:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u00B7\u0300-\u036F\u203F-\u2040.\d-]/
+
+  var entityStart =
+    /[#:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/
+  var entityBody =
+    /[#:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u00B7\u0300-\u036F\u203F-\u2040.\d-]/
+
+  function isWhitespace(c) {
+    return c === ' ' || c === '\n' || c === '\r' || c === '\t'
+  }
+
+  function isQuote(c) {
+    return c === '"' || c === "'"
+  }
+
+  function isAttribEnd(c) {
+    return c === '>' || isWhitespace(c)
+  }
+
+  function isMatch(regex, c) {
+    return regex.test(c)
+  }
+
+  function notMatch(regex, c) {
+    return !isMatch(regex, c)
+  }
+
+  var S = 0
+  sax.STATE = {
+    BEGIN: S++, // leading byte order mark or whitespace
+    BEGIN_WHITESPACE: S++, // leading whitespace
+    TEXT: S++, // general stuff
+    TEXT_ENTITY: S++, // &amp and such.
+    OPEN_WAKA: S++, // <
+    SGML_DECL: S++, // <!BLARG
+    SGML_DECL_QUOTED: S++, // <!BLARG foo "bar
+    DOCTYPE: S++, // <!DOCTYPE
+    DOCTYPE_QUOTED: S++, // <!DOCTYPE "//blah
+    DOCTYPE_DTD: S++, // <!DOCTYPE "//blah" [ ...
+    DOCTYPE_DTD_QUOTED: S++, // <!DOCTYPE "//blah" [ "foo
+    COMMENT_STARTING: S++, // <!-
+    COMMENT: S++, // <!--
+    COMMENT_ENDING: S++, // <!-- blah -
+    COMMENT_ENDED: S++, // <!-- blah --
+    CDATA: S++, // <![CDATA[ something
+    CDATA_ENDING: S++, // ]
+    CDATA_ENDING_2: S++, // ]]
+    PROC_INST: S++, // <?hi
+    PROC_INST_BODY: S++, // <?hi there
+    PROC_INST_ENDING: S++, // <?hi "there" ?
+    OPEN_TAG: S++, // <strong
+    OPEN_TAG_SLASH: S++, // <strong /
+    ATTRIB: S++, // <a
+    ATTRIB_NAME: S++, // <a foo
+    ATTRIB_NAME_SAW_WHITE: S++, // <a foo _
+    ATTRIB_VALUE: S++, // <a foo=
+    ATTRIB_VALUE_QUOTED: S++, // <a foo="bar
+    ATTRIB_VALUE_CLOSED: S++, // <a foo="bar"
+    ATTRIB_VALUE_UNQUOTED: S++, // <a foo=bar
+    ATTRIB_VALUE_ENTITY_Q: S++, // <foo bar="&quot;"
+    ATTRIB_VALUE_ENTITY_U: S++, // <foo bar=&quot
+    CLOSE_TAG: S++, // </a
+    CLOSE_TAG_SAW_WHITE: S++, // </a   >
+    SCRIPT: S++, // <script> ...
+    SCRIPT_ENDING: S++, // <script> ... <
+  }
+
+  sax.XML_ENTITIES = Object.assign(Object.create(null), {
+    amp: '&',
+    gt: '>',
+    lt: '<',
+    quot: '"',
+    apos: "'",
+  })
+
+  sax.ENTITIES = Object.assign(Object.create(null), {
+    amp: '&',
+    gt: '>',
+    lt: '<',
+    quot: '"',
+    apos: "'",
+    AElig: 198,
+    Aacute: 193,
+    Acirc: 194,
+    Agrave: 192,
+    Aring: 197,
+    Atilde: 195,
+    Auml: 196,
+    Ccedil: 199,
+    ETH: 208,
+    Eacute: 201,
+    Ecirc: 202,
+    Egrave: 200,
+    Euml: 203,
+    Iacute: 205,
+    Icirc: 206,
+    Igrave: 204,
+    Iuml: 207,
+    Ntilde: 209,
+    Oacute: 211,
+    Ocirc: 212,
+    Ograve: 210,
+    Oslash: 216,
+    Otilde: 213,
+    Ouml: 214,
+    THORN: 222,
+    Uacute: 218,
+    Ucirc: 219,
+    Ugrave: 217,
+    Uuml: 220,
+    Yacute: 221,
+    aacute: 225,
+    acirc: 226,
+    aelig: 230,
+    agrave: 224,
+    aring: 229,
+    atilde: 227,
+    auml: 228,
+    ccedil: 231,
+    eacute: 233,
+    ecirc: 234,
+    egrave: 232,
+    eth: 240,
+    euml: 235,
+    iacute: 237,
+    icirc: 238,
+    igrave: 236,
+    iuml: 239,
+    ntilde: 241,
+    oacute: 243,
+    ocirc: 244,
+    ograve: 242,
+    oslash: 248,
+    otilde: 245,
+    ouml: 246,
+    szlig: 223,
+    thorn: 254,
+    uacute: 250,
+    ucirc: 251,
+    ugrave: 249,
+    uuml: 252,
+    yacute: 253,
+    yuml: 255,
+    copy: 169,
+    reg: 174,
+    nbsp: 160,
+    iexcl: 161,
+    cent: 162,
+    pound: 163,
+    curren: 164,
+    yen: 165,
+    brvbar: 166,
+    sect: 167,
+    uml: 168,
+    ordf: 170,
+    laquo: 171,
+    not: 172,
+    shy: 173,
+    macr: 175,
+    deg: 176,
+    plusmn: 177,
+    sup1: 185,
+    sup2: 178,
+    sup3: 179,
+    acute: 180,
+    micro: 181,
+    para: 182,
+    middot: 183,
+    cedil: 184,
+    ordm: 186,
+    raquo: 187,
+    frac14: 188,
+    frac12: 189,
+    frac34: 190,
+    iquest: 191,
+    times: 215,
+    divide: 247,
+    OElig: 338,
+    oelig: 339,
+    Scaron: 352,
+    scaron: 353,
+    Yuml: 376,
+    fnof: 402,
+    circ: 710,
+    tilde: 732,
+    Alpha: 913,
+    Beta: 914,
+    Gamma: 915,
+    Delta: 916,
+    Epsilon: 917,
+    Zeta: 918,
+    Eta: 919,
+    Theta: 920,
+    Iota: 921,
+    Kappa: 922,
+    Lambda: 923,
+    Mu: 924,
+    Nu: 925,
+    Xi: 926,
+    Omicron: 927,
+    Pi: 928,
+    Rho: 929,
+    Sigma: 931,
+    Tau: 932,
+    Upsilon: 933,
+    Phi: 934,
+    Chi: 935,
+    Psi: 936,
+    Omega: 937,
+    alpha: 945,
+    beta: 946,
+    gamma: 947,
+    delta: 948,
+    epsilon: 949,
+    zeta: 950,
+    eta: 951,
+    theta: 952,
+    iota: 953,
+    kappa: 954,
+    lambda: 955,
+    mu: 956,
+    nu: 957,
+    xi: 958,
+    omicron: 959,
+    pi: 960,
+    rho: 961,
+    sigmaf: 962,
+    sigma: 963,
+    tau: 964,
+    upsilon: 965,
+    phi: 966,
+    chi: 967,
+    psi: 968,
+    omega: 969,
+    thetasym: 977,
+    upsih: 978,
+    piv: 982,
+    ensp: 8194,
+    emsp: 8195,
+    thinsp: 8201,
+    zwnj: 8204,
+    zwj: 8205,
+    lrm: 8206,
+    rlm: 8207,
+    ndash: 8211,
+    mdash: 8212,
+    lsquo: 8216,
+    rsquo: 8217,
+    sbquo: 8218,
+    ldquo: 8220,
+    rdquo: 8221,
+    bdquo: 8222,
+    dagger: 8224,
+    Dagger: 8225,
+    bull: 8226,
+    hellip: 8230,
+    permil: 8240,
+    prime: 8242,
+    Prime: 8243,
+    lsaquo: 8249,
+    rsaquo: 8250,
+    oline: 8254,
+    frasl: 8260,
+    euro: 8364,
+    image: 8465,
+    weierp: 8472,
+    real: 8476,
+    trade: 8482,
+    alefsym: 8501,
+    larr: 8592,
+    uarr: 8593,
+    rarr: 8594,
+    darr: 8595,
+    harr: 8596,
+    crarr: 8629,
+    lArr: 8656,
+    uArr: 8657,
+    rArr: 8658,
+    dArr: 8659,
+    hArr: 8660,
+    forall: 8704,
+    part: 8706,
+    exist: 8707,
+    empty: 8709,
+    nabla: 8711,
+    isin: 8712,
+    notin: 8713,
+    ni: 8715,
+    prod: 8719,
+    sum: 8721,
+    minus: 8722,
+    lowast: 8727,
+    radic: 8730,
+    prop: 8733,
+    infin: 8734,
+    ang: 8736,
+    and: 8743,
+    or: 8744,
+    cap: 8745,
+    cup: 8746,
+    int: 8747,
+    there4: 8756,
+    sim: 8764,
+    cong: 8773,
+    asymp: 8776,
+    ne: 8800,
+    equiv: 8801,
+    le: 8804,
+    ge: 8805,
+    sub: 8834,
+    sup: 8835,
+    nsub: 8836,
+    sube: 8838,
+    supe: 8839,
+    oplus: 8853,
+    otimes: 8855,
+    perp: 8869,
+    sdot: 8901,
+    lceil: 8968,
+    rceil: 8969,
+    lfloor: 8970,
+    rfloor: 8971,
+    lang: 9001,
+    rang: 9002,
+    loz: 9674,
+    spades: 9824,
+    clubs: 9827,
+    hearts: 9829,
+    diams: 9830,
+  })
+
+  Object.keys(sax.ENTITIES).forEach(function (key) {
+    var e = sax.ENTITIES[key]
+    var s = typeof e === 'number' ? String.fromCharCode(e) : e
+    sax.ENTITIES[key] = s
+  })
+
+  for (var s in sax.STATE) {
+    sax.STATE[sax.STATE[s]] = s
+  }
+
+  // shorthand
+  S = sax.STATE
+
+  function emit(parser, event, data) {
+    parser[event] && parser[event](data)
+  }
+
+  function getDeclaredEncoding(body) {
+    var match = body && body.match(/(?:^|\s)encoding\s*=\s*(['"])([^'"]+)\1/i)
+    return match ? match[2] : null
+  }
+
+  function normalizeEncodingName(encoding) {
+    if (!encoding) {
+      return null
+    }
+
+    return encoding.toLowerCase().replace(/[^a-z0-9]/g, '')
+  }
+
+  function encodingsMatch(detectedEncoding, declaredEncoding) {
+    const detected = normalizeEncodingName(detectedEncoding)
+    const declared = normalizeEncodingName(declaredEncoding)
+
+    if (!detected || !declared) {
+      return true
+    }
+
+    if (declared === 'utf16') {
+      return detected === 'utf16le' || detected === 'utf16be'
+    }
+
+    return detected === declared
+  }
+
+  function validateXmlDeclarationEncoding(parser, data) {
+    if (
+      !parser.strict ||
+      !parser.encoding ||
+      !data ||
+      data.name !== 'xml'
+    ) {
+      return
+    }
+
+    var declaredEncoding = getDeclaredEncoding(data.body)
+    if (
+      declaredEncoding &&
+      !encodingsMatch(parser.encoding, declaredEncoding)
+    ) {
+      strictFail(
+        parser,
+        'XML declaration encoding ' +
+          declaredEncoding +
+          ' does not match detected stream encoding ' +
+          parser.encoding.toUpperCase()
+      )
+    }
+  }
+
+  function emitNode(parser, nodeType, data) {
+    if (parser.textNode) closeText(parser)
+    emit(parser, nodeType, data)
+  }
+
+  function closeText(parser) {
+    parser.textNode = textopts(parser.opt, parser.textNode)
+    if (parser.textNode) emit(parser, 'ontext', parser.textNode)
+    parser.textNode = ''
+  }
+
+  function textopts(opt, text) {
+    if (opt.trim) text = text.trim()
+    if (opt.normalize) text = text.replace(/\s+/g, ' ')
+    return text
+  }
+
+  function error(parser, er) {
+    closeText(parser)
+    if (parser.trackPosition) {
+      er +=
+        '\nLine: ' +
+        parser.line +
+        '\nColumn: ' +
+        parser.column +
+        '\nChar: ' +
+        parser.c
+    }
+    er = new Error(er)
+    parser.error = er
+    emit(parser, 'onerror', er)
+    return parser
+  }
+
+  function end(parser) {
+    if (parser.sawRoot && !parser.closedRoot)
+      strictFail(parser, 'Unclosed root tag')
+    if (
+      parser.state !== S.BEGIN &&
+      parser.state !== S.BEGIN_WHITESPACE &&
+      parser.state !== S.TEXT
+    ) {
+      error(parser, 'Unexpected end')
+    }
+    closeText(parser)
+    parser.c = ''
+    parser.closed = true
+    emit(parser, 'onend')
+    SAXParser.call(parser, parser.strict, parser.opt)
+    return parser
+  }
+
+  function strictFail(parser, message) {
+    if (typeof parser !== 'object' || !(parser instanceof SAXParser)) {
+      throw new Error('bad call to strictFail')
+    }
+    if (parser.strict) {
+      error(parser, message)
+    }
+  }
+
+  function newTag(parser) {
+    if (!parser.strict) parser.tagName = parser.tagName[parser.looseCase]()
+    var parent = parser.tags[parser.tags.length - 1] || parser
+    var tag = (parser.tag = { name: parser.tagName, attributes: {} })
+
+    // will be overridden if tag contails an xmlns="foo" or xmlns:foo="bar"
+    if (parser.opt.xmlns) {
+      tag.ns = parent.ns
+    }
+    parser.attribList.length = 0
+    emitNode(parser, 'onopentagstart', tag)
+  }
+
+  function qname(name, attribute) {
+    var i = name.indexOf(':')
+    var qualName = i < 0 ? ['', name] : name.split(':')
+    var prefix = qualName[0]
+    var local = qualName[1]
+
+    // <x "xmlns"="http://foo">
+    if (attribute && name === 'xmlns') {
+      prefix = 'xmlns'
+      local = ''
+    }
+
+    return { prefix: prefix, local: local }
+  }
+
+  function attrib(parser) {
+    if (!parser.strict) {
+      parser.attribName = parser.attribName[parser.looseCase]()
+    }
+
+    if (
+      parser.attribList.indexOf(parser.attribName) !== -1 ||
+      parser.tag.attributes.hasOwnProperty(parser.attribName)
+    ) {
+      parser.attribName = parser.attribValue = ''
+      return
+    }
+
+    if (parser.opt.xmlns) {
+      var qn = qname(parser.attribName, true)
+      var prefix = qn.prefix
+      var local = qn.local
+
+      if (prefix === 'xmlns') {
+        // namespace binding attribute. push the binding into scope
+        if (local === 'xml' && parser.attribValue !== XML_NAMESPACE) {
+          strictFail(
+            parser,
+            'xml: prefix must be bound to ' +
+              XML_NAMESPACE +
+              '\n' +
+              'Actual: ' +
+              parser.attribValue
+          )
+        } else if (
+          local === 'xmlns' &&
+          parser.attribValue !== XMLNS_NAMESPACE
+        ) {
+          strictFail(
+            parser,
+            'xmlns: prefix must be bound to ' +
+              XMLNS_NAMESPACE +
+              '\n' +
+              'Actual: ' +
+              parser.attribValue
+          )
+        } else {
+          var tag = parser.tag
+          var parent = parser.tags[parser.tags.length - 1] || parser
+          if (tag.ns === parent.ns) {
+            tag.ns = Object.create(parent.ns)
+          }
+          tag.ns[local] = parser.attribValue
+        }
+      }
+
+      // defer onattribute events until all attributes have been seen
+      // so any new bindings can take effect. preserve attribute order
+      // so deferred events can be emitted in document order
+      parser.attribList.push([parser.attribName, parser.attribValue])
+    } else {
+      // in non-xmlns mode, we can emit the event right away
+      parser.tag.attributes[parser.attribName] = parser.attribValue
+      emitNode(parser, 'onattribute', {
+        name: parser.attribName,
+        value: parser.attribValue,
+      })
+    }
+
+    parser.attribName = parser.attribValue = ''
+  }
+
+  function openTag(parser, selfClosing) {
+    if (parser.opt.xmlns) {
+      // emit namespace binding events
+      var tag = parser.tag
+
+      // add namespace info to tag
+      var qn = qname(parser.tagName)
+      tag.prefix = qn.prefix
+      tag.local = qn.local
+      tag.uri = tag.ns[qn.prefix] || ''
+
+      if (tag.prefix && !tag.uri) {
+        strictFail(
+          parser,
+          'Unbound namespace prefix: ' + JSON.stringify(parser.tagName)
+        )
+        tag.uri = qn.prefix
+      }
+
+      var parent = parser.tags[parser.tags.length - 1] || parser
+      if (tag.ns && parent.ns !== tag.ns) {
+        Object.keys(tag.ns).forEach(function (p) {
+          emitNode(parser, 'onopennamespace', {
+            prefix: p,
+            uri: tag.ns[p],
+          })
+        })
+      }
+
+      // handle deferred onattribute events
+      // Note: do not apply default ns to attributes:
+      //   http://www.w3.org/TR/REC-xml-names/#defaulting
+      for (var i = 0, l = parser.attribList.length; i < l; i++) {
+        var nv = parser.attribList[i]
+        var name = nv[0]
+        var value = nv[1]
+        var qualName = qname(name, true)
+        var prefix = qualName.prefix
+        var local = qualName.local
+        var uri = prefix === '' ? '' : tag.ns[prefix] || ''
+        var a = {
+          name: name,
+          value: value,
+          prefix: prefix,
+          local: local,
+          uri: uri,
+        }
+
+        // if there's any attributes with an undefined namespace,
+        // then fail on them now.
+        if (prefix && prefix !== 'xmlns' && !uri) {
+          strictFail(
+            parser,
+            'Unbound namespace prefix: ' + JSON.stringify(prefix)
+          )
+          a.uri = prefix
+        }
+        parser.tag.attributes[name] = a
+        emitNode(parser, 'onattribute', a)
+      }
+      parser.attribList.length = 0
+    }
+
+    parser.tag.isSelfClosing = !!selfClosing
+
+    // process the tag
+    parser.sawRoot = true
+    parser.tags.push(parser.tag)
+    emitNode(parser, 'onopentag', parser.tag)
+    if (!selfClosing) {
+      // special case for <script> in non-strict mode.
+      if (!parser.noscript && parser.tagName.toLowerCase() === 'script') {
+        parser.state = S.SCRIPT
+      } else {
+        parser.state = S.TEXT
+      }
+      parser.tag = null
+      parser.tagName = ''
+    }
+    parser.attribName = parser.attribValue = ''
+    parser.attribList.length = 0
+  }
+
+  function closeTag(parser) {
+    if (!parser.tagName) {
+      strictFail(parser, 'Weird empty close tag.')
+      parser.textNode += '</>'
+      parser.state = S.TEXT
+      return
+    }
+
+    if (parser.script) {
+      if (parser.tagName !== 'script') {
+        parser.script += '</' + parser.tagName + '>'
+        parser.tagName = ''
+        parser.state = S.SCRIPT
+        return
+      }
+      emitNode(parser, 'onscript', parser.script)
+      parser.script = ''
+    }
+
+    // first make sure that the closing tag actually exists.
+    // <a><b></c></b></a> will close everything, otherwise.
+    var t = parser.tags.length
+    var tagName = parser.tagName
+    if (!parser.strict) {
+      tagName = tagName[parser.looseCase]()
+    }
+    var closeTo = tagName
+    while (t--) {
+      var close = parser.tags[t]
+      if (close.name !== closeTo) {
+        // fail the first time in strict mode
+        strictFail(parser, 'Unexpected close tag')
+      } else {
+        break
+      }
+    }
+
+    // didn't find it.  we already failed for strict, so just abort.
+    if (t < 0) {
+      strictFail(parser, 'Unmatched closing tag: ' + parser.tagName)
+      parser.textNode += '</' + parser.tagName + '>'
+      parser.state = S.TEXT
+      return
+    }
+    parser.tagName = tagName
+    var s = parser.tags.length
+    while (s-- > t) {
+      var tag = (parser.tag = parser.tags.pop())
+      parser.tagName = parser.tag.name
+      emitNode(parser, 'onclosetag', parser.tagName)
+
+      var x = {}
+      for (var i in tag.ns) {
+        x[i] = tag.ns[i]
+      }
+
+      var parent = parser.tags[parser.tags.length - 1] || parser
+      if (parser.opt.xmlns && tag.ns !== parent.ns) {
+        // remove namespace bindings introduced by tag
+        Object.keys(tag.ns).forEach(function (p) {
+          var n = tag.ns[p]
+          emitNode(parser, 'onclosenamespace', { prefix: p, uri: n })
+        })
+      }
+    }
+    if (t === 0) parser.closedRoot = true
+    parser.tagName = parser.attribValue = parser.attribName = ''
+    parser.attribList.length = 0
+    parser.state = S.TEXT
+  }
+
+  function parseEntity(parser) {
+    var entity = parser.entity
+    var entityLC = entity.toLowerCase()
+    var num
+    var numStr = ''
+
+    if (parser.ENTITIES[entity]) {
+      return parser.ENTITIES[entity]
+    }
+    if (parser.ENTITIES[entityLC]) {
+      return parser.ENTITIES[entityLC]
+    }
+    entity = entityLC
+    if (entity.charAt(0) === '#') {
+      if (entity.charAt(1) === 'x') {
+        entity = entity.slice(2)
+        num = parseInt(entity, 16)
+        numStr = num.toString(16)
+      } else {
+        entity = entity.slice(1)
+        num = parseInt(entity, 10)
+        numStr = num.toString(10)
+      }
+    }
+    entity = entity.replace(/^0+/, '')
+    if (
+      isNaN(num) ||
+      numStr.toLowerCase() !== entity ||
+      num < 0 ||
+      num > 0x10ffff ||
+      !isXmlChar(num)
+    ) {
+      strictFail(parser, 'Invalid character entity')
+      return '&' + parser.entity + ';'
+    }
+
+    return String.fromCodePoint(num)
+  }
+
+  // Returns true if `num` is a code point that matches the XML `Char`
+  // production, false otherwise. Character references that resolve to a
+  // character outside this range (e.g. surrogates or restricted control
+  // characters) are not well-formed.
+  // https://www.w3.org/TR/REC-xml/#NT-Char
+  // https://www.w3.org/TR/REC-xml/#wf-Legalchar
+  function isXmlChar(num) {
+    return (
+      num === 0x9 ||
+      num === 0xa ||
+      num === 0xd ||
+      (num >= 0x20 && num <= 0xd7ff) ||
+      (num >= 0xe000 && num <= 0xfffd) ||
+      (num >= 0x10000 && num <= 0x10ffff)
+    )
+  }
+
+  function beginWhiteSpace(parser, c) {
+    if (c === '<') {
+      parser.state = S.OPEN_WAKA
+      parser.startTagPosition = parser.position
+    } else if (!isWhitespace(c)) {
+      // have to process this as a text node.
+      // weird, but happens.
+      strictFail(parser, 'Non-whitespace before first tag.')
+      parser.textNode = c
+      parser.state = S.TEXT
+    }
+  }
+
+  function charAt(chunk, i) {
+    var result = ''
+    if (i < chunk.length) {
+      result = chunk.charAt(i)
+    }
+    return result
+  }
+
+  function write(chunk) {
+    var parser = this
+    if (this.error) {
+      throw this.error
+    }
+    if (parser.closed) {
+      return error(
+        parser,
+        'Cannot write after close. Assign an onready handler.'
+      )
+    }
+    if (chunk === null) {
+      return end(parser)
+    }
+    if (typeof chunk === 'object') {
+      chunk = chunk.toString()
+    }
+    var i = 0
+    var c = ''
+    while (true) {
+      c = charAt(chunk, i++)
+      parser.c = c
+
+      if (!c) {
+        break
+      }
+
+      if (parser.trackPosition) {
+        parser.position++
+        if (c === '\n') {
+          parser.line++
+          parser.column = 0
+        } else {
+          parser.column++
+        }
+      }
+
+      switch (parser.state) {
+        case S.BEGIN:
+          parser.state = S.BEGIN_WHITESPACE
+          if (c === '\uFEFF') {
+            continue
+          }
+          beginWhiteSpace(parser, c)
+          continue
+
+        case S.BEGIN_WHITESPACE:
+          beginWhiteSpace(parser, c)
+          continue
+
+        case S.TEXT:
+          if (parser.sawRoot && !parser.closedRoot) {
+            var starti = i - 1
+            while (c && c !== '<' && c !== '&') {
+              c = charAt(chunk, i++)
+              if (c && parser.trackPosition) {
+                parser.position++
+                if (c === '\n') {
+                  parser.line++
+                  parser.column = 0
+                } else {
+                  parser.column++
+                }
+              }
+            }
+            parser.textNode += chunk.substring(starti, i - 1)
+          }
+          if (
+            c === '<' &&
+            !(parser.sawRoot && parser.closedRoot && !parser.strict)
+          ) {
+            parser.state = S.OPEN_WAKA
+            parser.startTagPosition = parser.position
+          } else {
+            if (
+              !isWhitespace(c) &&
+              (!parser.sawRoot || parser.closedRoot)
+            ) {
+              strictFail(parser, 'Text data outside of root node.')
+            }
+            if (c === '&') {
+              parser.state = S.TEXT_ENTITY
+            } else {
+              parser.textNode += c
+            }
+          }
+          continue
+
+        case S.SCRIPT:
+          // only non-strict
+          if (c === '<') {
+            parser.state = S.SCRIPT_ENDING
+          } else {
+            parser.script += c
+          }
+          continue
+
+        case S.SCRIPT_ENDING:
+          if (c === '/') {
+            parser.state = S.CLOSE_TAG
+          } else {
+            parser.script += '<' + c
+            parser.state = S.SCRIPT
+          }
+          continue
+
+        case S.OPEN_WAKA:
+          // either a /, ?, !, or text is coming next.
+          if (c === '!') {
+            parser.state = S.SGML_DECL
+            parser.sgmlDecl = ''
+          } else if (isWhitespace(c)) {
+            // wait for it...
+          } else if (isMatch(nameStart, c)) {
+            parser.state = S.OPEN_TAG
+            parser.tagName = c
+          } else if (c === '/') {
+            parser.state = S.CLOSE_TAG
+            parser.tagName = ''
+          } else if (c === '?') {
+            parser.state = S.PROC_INST
+            parser.procInstName = parser.procInstBody = ''
+          } else {
+            strictFail(parser, 'Unencoded <')
+            // if there was some whitespace, then add that in.
+            if (parser.startTagPosition + 1 < parser.position) {
+              var pad = parser.position - parser.startTagPosition
+              c = new Array(pad).join(' ') + c
+            }
+            parser.textNode += '<' + c
+            parser.state = S.TEXT
+          }
+          continue
+
+        case S.SGML_DECL:
+          if (parser.sgmlDecl + c === '--') {
+            parser.state = S.COMMENT
+            parser.comment = ''
+            parser.sgmlDecl = ''
+            continue
+          }
+
+          if (
+            parser.doctype &&
+            parser.doctype !== true &&
+            parser.sgmlDecl
+          ) {
+            parser.state = S.DOCTYPE_DTD
+            parser.doctype += '<!' + parser.sgmlDecl + c
+            parser.sgmlDecl = ''
+          } else if (CDATAre.test(parser.sgmlDecl + c)) {
+            emitNode(parser, 'onopencdata')
+            parser.state = S.CDATA
+            parser.sgmlDecl = ''
+            parser.cdata = ''
+          } else if (DOCTYPEre.test(parser.sgmlDecl + c)) {
+            parser.state = S.DOCTYPE
+            if (parser.doctype || parser.sawRoot) {
+              strictFail(
+                parser,
+                'Inappropriately located doctype declaration'
+              )
+            }
+            parser.doctype = ''
+            parser.sgmlDecl = ''
+          } else if (c === '>') {
+            emitNode(parser, 'onsgmldeclaration', parser.sgmlDecl)
+            parser.sgmlDecl = ''
+            parser.state = S.TEXT
+          } else if (isQuote(c)) {
+            parser.state = S.SGML_DECL_QUOTED
+            parser.sgmlDecl += c
+          } else {
+            parser.sgmlDecl += c
+          }
+          continue
+
+        case S.SGML_DECL_QUOTED:
+          if (c === parser.q) {
+            parser.state = S.SGML_DECL
+            parser.q = ''
+          }
+          parser.sgmlDecl += c
+          continue
+
+        case S.DOCTYPE:
+          if (c === '>') {
+            parser.state = S.TEXT
+            emitNode(parser, 'ondoctype', parser.doctype)
+            parser.doctype = true // just remember that we saw it.
+          } else {
+            parser.doctype += c
+            if (c === '[') {
+              parser.state = S.DOCTYPE_DTD
+            } else if (isQuote(c)) {
+              parser.state = S.DOCTYPE_QUOTED
+              parser.q = c
+            }
+          }
+          continue
+
+        case S.DOCTYPE_QUOTED:
+          parser.doctype += c
+          if (c === parser.q) {
+            parser.q = ''
+            parser.state = S.DOCTYPE
+          }
+          continue
+
+        case S.DOCTYPE_DTD:
+          if (c === ']') {
+            parser.doctype += c
+            parser.state = S.DOCTYPE
+          } else if (c === '<') {
+            parser.state = S.OPEN_WAKA
+            parser.startTagPosition = parser.position
+          } else if (isQuote(c)) {
+            parser.doctype += c
+            parser.state = S.DOCTYPE_DTD_QUOTED
+            parser.q = c
+          } else {
+            parser.doctype += c
+          }
+          continue
+
+        case S.DOCTYPE_DTD_QUOTED:
+          parser.doctype += c
+          if (c === parser.q) {
+            parser.state = S.DOCTYPE_DTD
+            parser.q = ''
+          }
+          continue
+
+        case S.COMMENT:
+          if (c === '-') {
+            parser.state = S.COMMENT_ENDING
+          } else {
+            parser.comment += c
+          }
+          continue
+
+        case S.COMMENT_ENDING:
+          if (c === '-') {
+            parser.state = S.COMMENT_ENDED
+            parser.comment = textopts(parser.opt, parser.comment)
+            if (parser.comment) {
+              emitNode(parser, 'oncomment', parser.comment)
+            }
+            parser.comment = ''
+          } else {
+            parser.comment += '-' + c
+            parser.state = S.COMMENT
+          }
+          continue
+
+        case S.COMMENT_ENDED:
+          if (c !== '>') {
+            strictFail(parser, 'Malformed comment')
+            // allow <!-- blah -- bloo --> in non-strict mode,
+            // which is a comment of " blah -- bloo "
+            parser.comment += '--' + c
+            parser.state = S.COMMENT
+          } else if (parser.doctype && parser.doctype !== true) {
+            parser.state = S.DOCTYPE_DTD
+          } else {
+            parser.state = S.TEXT
+          }
+          continue
+
+        case S.CDATA:
+          var starti = i - 1
+          while (c && c !== ']') {
+            c = charAt(chunk, i++)
+            if (c && parser.trackPosition) {
+              parser.position++
+              if (c === '\n') {
+                parser.line++
+                parser.column = 0
+              } else {
+                parser.column++
+              }
+            }
+          }
+          parser.cdata += chunk.substring(starti, i - 1)
+          if (c === ']') {
+            parser.state = S.CDATA_ENDING
+          }
+          continue
+
+        case S.CDATA_ENDING:
+          if (c === ']') {
+            parser.state = S.CDATA_ENDING_2
+          } else {
+            parser.cdata += ']' + c
+            parser.state = S.CDATA
+          }
+          continue
+
+        case S.CDATA_ENDING_2:
+          if (c === '>') {
+            if (parser.cdata) {
+              emitNode(parser, 'oncdata', parser.cdata)
+            }
+            emitNode(parser, 'onclosecdata')
+            parser.cdata = ''
+            parser.state = S.TEXT
+          } else if (c === ']') {
+            parser.cdata += ']'
+          } else {
+            parser.cdata += ']]' + c
+            parser.state = S.CDATA
+          }
+          continue
+
+        case S.PROC_INST:
+          if (c === '?') {
+            parser.state = S.PROC_INST_ENDING
+          } else if (isWhitespace(c)) {
+            parser.state = S.PROC_INST_BODY
+          } else {
+            parser.procInstName += c
+          }
+          continue
+
+        case S.PROC_INST_BODY:
+          if (!parser.procInstBody && isWhitespace(c)) {
+            continue
+          } else if (c === '?') {
+            parser.state = S.PROC_INST_ENDING
+          } else {
+            parser.procInstBody += c
+          }
+          continue
+
+        case S.PROC_INST_ENDING:
+          if (c === '>') {
+            const procInstEndData = {
+              name: parser.procInstName,
+              body: parser.procInstBody,
+            }
+            validateXmlDeclarationEncoding(parser, procInstEndData)
+            emitNode(parser, 'onprocessinginstruction', procInstEndData)
+            parser.procInstName = parser.procInstBody = ''
+            parser.state = S.TEXT
+          } else {
+            parser.procInstBody += '?' + c
+            parser.state = S.PROC_INST_BODY
+          }
+          continue
+
+        case S.OPEN_TAG:
+          if (isMatch(nameBody, c)) {
+            parser.tagName += c
+          } else {
+            newTag(parser)
+            if (c === '>') {
+              openTag(parser)
+            } else if (c === '/') {
+              parser.state = S.OPEN_TAG_SLASH
+            } else {
+              if (!isWhitespace(c)) {
+                strictFail(parser, 'Invalid character in tag name')
+              }
+              parser.state = S.ATTRIB
+            }
+          }
+          continue
+
+        case S.OPEN_TAG_SLASH:
+          if (c === '>') {
+            openTag(parser, true)
+            closeTag(parser)
+          } else {
+            strictFail(
+              parser,
+              'Forward-slash in opening tag not followed by >'
+            )
+            parser.state = S.ATTRIB
+          }
+          continue
+
+        case S.ATTRIB:
+          // haven't read the attribute name yet.
+          if (isWhitespace(c)) {
+            continue
+          } else if (c === '>') {
+            openTag(parser)
+          } else if (c === '/') {
+            parser.state = S.OPEN_TAG_SLASH
+          } else if (isMatch(nameStart, c)) {
+            parser.attribName = c
+            parser.attribValue = ''
+            parser.state = S.ATTRIB_NAME
+          } else {
+            strictFail(parser, 'Invalid attribute name')
+          }
+          continue
+
+        case S.ATTRIB_NAME:
+          if (c === '=') {
+            parser.state = S.ATTRIB_VALUE
+          } else if (c === '>') {
+            strictFail(parser, 'Attribute without value')
+            parser.attribValue = parser.attribName
+            attrib(parser)
+            openTag(parser)
+          } else if (isWhitespace(c)) {
+            parser.state = S.ATTRIB_NAME_SAW_WHITE
+          } else if (isMatch(nameBody, c)) {
+            parser.attribName += c
+          } else {
+            strictFail(parser, 'Invalid attribute name')
+          }
+          continue
+
+        case S.ATTRIB_NAME_SAW_WHITE:
+          if (c === '=') {
+            parser.state = S.ATTRIB_VALUE
+          } else if (isWhitespace(c)) {
+            continue
+          } else {
+            strictFail(parser, 'Attribute without value')
+            parser.tag.attributes[parser.attribName] = ''
+            parser.attribValue = ''
+            emitNode(parser, 'onattribute', {
+              name: parser.attribName,
+              value: '',
+            })
+            parser.attribName = ''
+            if (c === '>') {
+              openTag(parser)
+            } else if (isMatch(nameStart, c)) {
+              parser.attribName = c
+              parser.state = S.ATTRIB_NAME
+            } else {
+              strictFail(parser, 'Invalid attribute name')
+              parser.state = S.ATTRIB
+            }
+          }
+          continue
+
+        case S.ATTRIB_VALUE:
+          if (isWhitespace(c)) {
+            continue
+          } else if (isQuote(c)) {
+            parser.q = c
+            parser.state = S.ATTRIB_VALUE_QUOTED
+          } else {
+            if (!parser.opt.unquotedAttributeValues) {
+              error(parser, 'Unquoted attribute value')
+            }
+            parser.state = S.ATTRIB_VALUE_UNQUOTED
+            parser.attribValue = c
+          }
+          continue
+
+        case S.ATTRIB_VALUE_QUOTED:
+          if (c !== parser.q) {
+            if (c === '&') {
+              parser.state = S.ATTRIB_VALUE_ENTITY_Q
+            } else {
+              parser.attribValue += c
+            }
+            continue
+          }
+          attrib(parser)
+          parser.q = ''
+          parser.state = S.ATTRIB_VALUE_CLOSED
+          continue
+
+        case S.ATTRIB_VALUE_CLOSED:
+          if (isWhitespace(c)) {
+            parser.state = S.ATTRIB
+          } else if (c === '>') {
+            openTag(parser)
+          } else if (c === '/') {
+            parser.state = S.OPEN_TAG_SLASH
+          } else if (isMatch(nameStart, c)) {
+            strictFail(parser, 'No whitespace between attributes')
+            parser.attribName = c
+            parser.attribValue = ''
+            parser.state = S.ATTRIB_NAME
+          } else {
+            strictFail(parser, 'Invalid attribute name')
+          }
+          continue
+
+        case S.ATTRIB_VALUE_UNQUOTED:
+          if (!isAttribEnd(c)) {
+            if (c === '&') {
+              parser.state = S.ATTRIB_VALUE_ENTITY_U
+            } else {
+              parser.attribValue += c
+            }
+            continue
+          }
+          attrib(parser)
+          if (c === '>') {
+            openTag(parser)
+          } else {
+            parser.state = S.ATTRIB
+          }
+          continue
+
+        case S.CLOSE_TAG:
+          if (!parser.tagName) {
+            if (isWhitespace(c)) {
+              continue
+            } else if (notMatch(nameStart, c)) {
+              if (parser.script) {
+                parser.script += '</' + c
+                parser.state = S.SCRIPT
+              } else {
+                strictFail(parser, 'Invalid tagname in closing tag.')
+              }
+            } else {
+              parser.tagName = c
+            }
+          } else if (c === '>') {
+            closeTag(parser)
+          } else if (isMatch(nameBody, c)) {
+            parser.tagName += c
+          } else if (parser.script) {
+            parser.script += '</' + parser.tagName + c
+            parser.tagName = ''
+            parser.state = S.SCRIPT
+          } else {
+            if (!isWhitespace(c)) {
+              strictFail(parser, 'Invalid tagname in closing tag')
+            }
+            parser.state = S.CLOSE_TAG_SAW_WHITE
+          }
+          continue
+
+        case S.CLOSE_TAG_SAW_WHITE:
+          if (isWhitespace(c)) {
+            continue
+          }
+          if (c === '>') {
+            closeTag(parser)
+          } else {
+            strictFail(parser, 'Invalid characters in closing tag')
+          }
+          continue
+
+        case S.TEXT_ENTITY:
+        case S.ATTRIB_VALUE_ENTITY_Q:
+        case S.ATTRIB_VALUE_ENTITY_U:
+          var returnState
+          var buffer
+          switch (parser.state) {
+            case S.TEXT_ENTITY:
+              returnState = S.TEXT
+              buffer = 'textNode'
+              break
+
+            case S.ATTRIB_VALUE_ENTITY_Q:
+              returnState = S.ATTRIB_VALUE_QUOTED
+              buffer = 'attribValue'
+              break
+
+            case S.ATTRIB_VALUE_ENTITY_U:
+              returnState = S.ATTRIB_VALUE_UNQUOTED
+              buffer = 'attribValue'
+              break
+          }
+
+          if (c === ';') {
+            var parsedEntity = parseEntity(parser)
+            if (
+              parser.opt.unparsedEntities &&
+              !Object.values(sax.XML_ENTITIES).includes(parsedEntity)
+            ) {
+              if ((parser.entityCount += 1) > parser.opt.maxEntityCount) {
+                error(
+                  parser,
+                  'Parsed entity count exceeds max entity count'
+                )
+              }
+
+              if ((parser.entityDepth += 1) > parser.opt.maxEntityDepth) {
+                error(
+                  parser,
+                  'Parsed entity depth exceeds max entity depth'
+                )
+              }
+
+              parser.entity = ''
+              parser.state = returnState
+              parser.write(parsedEntity)
+              parser.entityDepth -= 1
+            } else {
+              parser[buffer] += parsedEntity
+              parser.entity = ''
+              parser.state = returnState
+            }
+          } else if (
+            isMatch(parser.entity.length ? entityBody : entityStart, c)
+          ) {
+            parser.entity += c
+          } else {
+            strictFail(parser, 'Invalid character in entity name')
+            parser[buffer] += '&' + parser.entity + c
+            parser.entity = ''
+            parser.state = returnState
+          }
+
+          continue
+
+        default: /* istanbul ignore next */ {
+          throw new Error(parser, 'Unknown state: ' + parser.state)
+        }
+      }
+    } // while
+
+    if (parser.position >= parser.bufferCheckPosition) {
+      checkBufferLength(parser)
+    }
+    return parser
+  }
+
+  /*! http://mths.be/fromcodepoint v0.1.0 by @mathias */
+  /* istanbul ignore next */
+  if (!String.fromCodePoint) {
+    ;(function () {
+      var stringFromCharCode = String.fromCharCode
+      var floor = Math.floor
+      var fromCodePoint = function () {
+        var MAX_SIZE = 0x4000
+        var codeUnits = []
+        var highSurrogate
+        var lowSurrogate
+        var index = -1
+        var length = arguments.length
+        if (!length) {
+          return ''
+        }
+        var result = ''
+        while (++index < length) {
+          var codePoint = Number(arguments[index])
+          if (
+            !isFinite(codePoint) || // `NaN`, `+Infinity`, or `-Infinity`
+            codePoint < 0 || // not a valid Unicode code point
+            codePoint > 0x10ffff || // not a valid Unicode code point
+            floor(codePoint) !== codePoint // not an integer
+          ) {
+            throw RangeError('Invalid code point: ' + codePoint)
+          }
+          if (codePoint <= 0xffff) {
+            // BMP code point
+            codeUnits.push(codePoint)
+          } else {
+            // Astral code point; split in surrogate halves
+            // http://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
+            codePoint -= 0x10000
+            highSurrogate = (codePoint >> 10) + 0xd800
+            lowSurrogate = (codePoint % 0x400) + 0xdc00
+            codeUnits.push(highSurrogate, lowSurrogate)
+          }
+          if (index + 1 === length || codeUnits.length > MAX_SIZE) {
+            result += stringFromCharCode.apply(null, codeUnits)
+            codeUnits.length = 0
+          }
+        }
+        return result
+      }
+      /* istanbul ignore next */
+      if (Object.defineProperty) {
+        Object.defineProperty(String, 'fromCodePoint', {
+          value: fromCodePoint,
+          configurable: true,
+          writable: true,
+        })
+      } else {
+        String.fromCodePoint = fromCodePoint
+      }
+    })()
+  }
+})(typeof exports === 'undefined' ? (this.sax = {}) : exports)
+
+</script>
+<script>
+/* Offline XLSX and CSV reader. Does not evaluate formulas, contact a server,
+ * or load external workbook links. Uses native deflate and bundled SAX XML parsing. */
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./sax.js'));
+ else root.WashExcel=factory(root.sax);
+})(globalThis,function(sax){
+'use strict';
+const MAX_FILE=5*1024*1024,MAX_EXPANDED=32*1024*1024,MAX_ENTRY=12*1024*1024,MAX_ROWS=5001,MAX_COLS=100,MAX_SHEETS=20;
+const dec=new TextDecoder('utf-8',{fatal:true});
+const fail=(message)=>{throw Error(message);};
+const local=n=>n.split(':').pop();
+const children=(n,name)=>n?.children?.filter(x=>local(x.name)===name)||[];
+const first=(n,name)=>children(n,name)[0];
+function xml(input){
+ if(!sax)fail('Local XML reader could not start.');
+ if(/<!DOCTYPE|<!ENTITY/i.test(input))fail('External XML declarations are not supported.');
+ const p=sax.parser(true,{trim:false,normalize:false,xmlns:false}), root={children:[]},stack=[root];let count=0;
+ p.onopentag=t=>{if(++count>500000||stack.length>64)fail('Workbook XML too complex.');const n={name:t.name,attrs:t.attributes,children:[],text:''};stack.at(-1).children.push(n);stack.push(n);};
+ p.onclosetag=()=>{stack.pop();};
+ p.ontext=t=>{stack.at(-1).text+=t;};p.oncdata=p.ontext;
+ p.onerror=()=>fail('Malformed workbook XML.');
+ p.write(input).close();return root.children[0];
+}
+function textOf(n){return n?n.text+n.children.map(textOf).join(''):'';}
+function richText(n){return children(n,'t').map(textOf).join('')+children(n,'r').map(r=>textOf(first(r,'t'))).join('');}
+const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+class Zip {
+ constructor(buf){
+  this.bytes=new Uint8Array(buf);this.dv=new DataView(buf);this.entries=new Map();this.total=0;const v=this.dv,u16=o=>v.getUint16(o,true),u32=o=>v.getUint32(o,true);let end=-1;
+  for(let i=this.bytes.length-22;i>=Math.max(0,this.bytes.length-65557);i--){if(u32(i)===0x06054b50&&i+22+u16(i+20)===this.bytes.length){end=i;break;}}
+  if(end===-1)fail('Not a valid XLSX workbook.');
+  if(u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10))fail('Multi-part ZIP workbooks are unsupported.');
+  const count=u16(end+10),offset=u32(end+16),size=u32(end+12);
+  if(count>2000||offset+size>end||count===65535)fail('Workbook ZIP directory exceeds limits.');
+  let pos=offset;
+  for(let i=0;i<count;i++){
+   if(pos+46>offset+size||u32(pos)!==0x02014b50)fail('Invalid workbook ZIP directory.');
+   const flags=u16(pos+8),method=u16(pos+10),crc=u32(pos+16),compressed=u32(pos+20),uncompressed=u32(pos+24),nl=u16(pos+28),xl=u16(pos+30),cl=u16(pos+32),start=u32(pos+42);
+   if(pos+46+nl+xl+cl>offset+size)fail('Invalid ZIP member.');
+   const name=dec.decode(this.bytes.subarray(pos+46,pos+46+nl));
+   if(flags&1||name.startsWith('/')||name.includes('\\')||name.split('/').includes('..')||this.entries.has(name)||compressed===0xffffffff||uncompressed===0xffffffff)fail('Unsupported or unsafe ZIP member.');
+   if(start+30>offset||u32(start)!==0x04034b50||u16(start+8)!==method)fail('Invalid ZIP local header.');
+   const data=start+30+u16(start+26)+u16(start+28);
+   if(data+compressed>offset)fail('ZIP member exceeds archive bounds.');
+   this.entries.set(name,{method,crc,compressed,uncompressed,data});
+   pos+=46+nl+xl+cl;
+  }
+ }
+ async read(name,optional=false){
+  if(!this.entries.has(name)){if(optional)return null;fail('Workbook is missing '+name);}
+  const e=this.entries.get(name);
+  if(e.uncompressed>MAX_ENTRY||this.total+e.uncompressed>MAX_EXPANDED)fail('Expanded workbook exceeds safety limits.');
+  const src=this.bytes.subarray(e.data,e.data+e.compressed);let out;
+  if(e.method===0)out=src;
+  else if(e.method===8){
+   if(typeof DecompressionStream==='undefined')fail('This browser cannot open compressed XLSX files. Update Android System WebView or convert to CSV.');
+   let stream;try{stream=new DecompressionStream('deflate-raw');}catch{fail('This browser cannot decompress XLSX files. Update Android System WebView or convert to CSV.');}
+   const reader=new Blob([src]).stream().pipeThrough(stream).getReader();
+   const chunks=[];let total=0;
+   try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>MAX_ENTRY||total>e.uncompressed)fail('Workbook ZIP entry exceeds declared size.');chunks.push(value);}}
+   finally{try{await reader.cancel();}catch{}}
+   out=new Uint8Array(total);let off=0;for(const c of chunks){out.set(c,off);off+=c.length;}
+  }else fail('Unsupported workbook compression.');
+  if(out.length!==e.uncompressed||crc32(out)!==e.crc)fail('Workbook ZIP integrity check failed.');
+  this.total+=out.length;return dec.decode(out);
+ }
+}
+function targetPath(target){
+ if(!target||target.includes('\\')||target.includes(':')||target.includes('?')||target.includes('#'))fail('Unsupported workbook relationship.');
+ const parts=(target.startsWith('/')?target.slice(1):'xl/'+target).split('/'),out=[];
+ for(const x of parts){if(x==='..'){if(!out.length)fail('Unsafe worksheet path.');out.pop();}else if(x&&x!=='.')out.push(x);}
+ const path=out.join('/');if(!path.startsWith('xl/'))fail('Worksheet is outside workbook.');return path;
+}
+function colIndex(ref){const m=/^([A-Z]+)\d+$/.exec(ref||'');if(!m)return null;let n=0;for(const c of m[1])n=n*26+c.charCodeAt(0)-64;return n-1;}
+function limited(value){const s=String(value??'');if(s.length>4000)fail('A spreadsheet cell exceeds 4,000 characters.');return s;}
+function sheetRows(tree,shared){
+ const raw=children(first(tree,'sheetData'),'row'),rows=[];
+ for(const r of raw){
+  const out=[];let fallback=0;
+  for(const c of children(r,'c')){
+   const i=colIndex(c.attrs.r)??fallback;fallback=i+1;if(i>=MAX_COLS)fail('Worksheet exceeds 100 columns.');
+   const type=c.attrs.t;let val=textOf(first(c,'v'));
+   if(type==='s'){const index=Number(val);if(!/^\d+$/.test(val)||index>=shared.length)fail('Invalid shared-string index.');val=shared[index];}
+   else if(type==='inlineStr')val=richText(first(c,'is'));
+   else if(type==='b')val=val==='1'?'true':'false';
+   else if(type==='e')val='';
+   // Formula cells are never evaluated; only stored cached values are read.
+   if(first(c,'f'))val=''; // require literal source values for customer data/consent
+   out[i]=limited(val);
+  }
+  if(out.some(x=>x&&x.trim()))rows.push(Array.from({length:out.length},(_,i)=>out[i]||''));
+  if(rows.length>MAX_ROWS)fail('Worksheet exceeds 5,000 data rows plus a header.');
+ }
+ const max=Math.max(0,...rows.map(r=>r.length));return rows.map(r=>Array.from({length:max},(_,i)=>r[i]||''));
+}
+function csv(text){
+ const rows=[];let row=[],cell='',quoted=false,closed=false;
+ const push=()=>{row.push(limited(cell));cell='';closed=false;if(row.length>MAX_COLS)fail('CSV exceeds 100 columns.');};
+ const end=()=>{push();if(row.some(x=>x.trim()))rows.push(row);row=[];if(rows.length>MAX_ROWS)fail('CSV exceeds 5,000 data rows plus a header.');};
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}else cell+=c;}
+ else if(c===',' ){push();}
+ else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;end();}
+ else if(c==='"'&&!cell&&!closed)quoted=true;
+ else if(closed){if(c!==' '&&c!=='\t')fail('Invalid CSV after closing quote.');}
+ else cell+=c;
+ }if(quoted)fail('Unclosed CSV quote.');if(cell||row.length||closed)end();const max=Math.max(0,...rows.map(r=>r.length));return rows.map(r=>Array.from({length:max},(_,i)=>r[i]||''));
+}
+async function read(file){
+ if(!file||typeof file.arrayBuffer!=='function'||file.size>MAX_FILE||file.size===0)fail('Choose an Excel .xlsx or CSV file up to 5 MB.');
+ const name=String(file.name||''),ext=name.toLowerCase().split('.').at(-1);
+ const buf=await file.arrayBuffer();if(buf.byteLength>MAX_FILE)fail('File exceeds 5 MB.');
+ if(ext==='csv'){const rows=csv(dec.decode(buf).replace(/^\uFEFF/,''));if(!rows.length)fail('CSV contains no data.');return {sheets:[{name,rows}]};}
+ if(ext!=='xlsx')fail('Legacy .xls or other files are not supported. Save as .xlsx or CSV first.');
+ const zip=new Zip(buf),book=xml(await zip.read('xl/workbook.xml')),rels=xml(await zip.read('xl/_rels/workbook.xml.rels'));
+ const relMap=new Map(children(rels,'Relationship').filter(r=>r.attrs.TargetMode!=='External'&&String(r.attrs.Type).endsWith('/worksheet')).map(r=>[r.attrs.Id,r.attrs.Target]));
+ const entries=children(first(book,'sheets'),'sheet');if(entries.length>MAX_SHEETS)fail('Workbook exceeds 20 worksheets.');
+ const sharedRaw=await zip.read('xl/sharedStrings.xml',true),shared=sharedRaw?children(xml(sharedRaw),'si').map(r=>limited(richText(r))):[];
+ const sheets=[];for(const sh of entries){const key=sh.attrs['r:id']||Object.entries(sh.attrs).find(([k])=>k.endsWith(':id'))?.[1];const t=relMap.get(key);if(!t)continue;sheets.push({name:limited(sh.attrs.name||'Worksheet'),rows:sheetRows(xml(await zip.read(targetPath(t))),shared)});}
+ if(!sheets.length)fail('Workbook has no readable worksheets.');
+ return {sheets};
+}
+return {read,csv};
+});
+
+</script>
+<script>
+/* WashBot Personal: offline records and fictional-only campaign simulation. No network or device SMS APIs. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WashCore=api;})(globalThis,function(){
+'use strict';
+const KEY='washbot.personal.sim.v1', states='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const providers=['sms-gate','textbee','httpsms','msggo'];
+let memory=null;
+const id=()=>globalThis.crypto?.randomUUID?.()||('sim-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+const clean=(v,max=100)=>String(v??'').trim().slice(0,max);
+const stamp=(v)=>{const d=new Date(v??Date.now());if(!Number.isFinite(+d))throw Error('Invalid simulation date.');return d.toISOString();};
+const empty=()=>({version:1,settings:{businessName:'WashBot Personal',provider:'sms-gate'},contacts:[],messages:[],events:[],bookings:[],campaigns:[],suppression:[]});
+function load(){const raw=typeof localStorage==='undefined'?memory:localStorage.getItem(KEY);if(!raw)return empty();const s=JSON.parse(raw);if(s.version!==1||!Array.isArray(s.contacts)||!Array.isArray(s.suppression))throw Error('Invalid local data.');minimize(s);if(JSON.stringify(s)!==raw)save(s);return s;}
+/* Purge obsolete customer fields, including original consent date. Only app-generated
+ * operational event timestamps and local consent recording time remain for audit and ranking. */
+function minimize(s){
+ delete s.settings.monthlyBudgetCents;delete s.settings.perSegmentCents;
+ for(const c of s.contacts){
+  if(c.consent&&!c.consentRecordedAt)c.consentRecordedAt=stamp();
+  for(const k of ['area','neighborhood','neighbourhood','community','zip','zipCode','postalCode','timezone','timeZone','consentDate','consentAt','createdAt','suppressedAt','date','time'])delete c[k];
+ }
+ for(const m of s.messages)delete m.costCents;
+ for(const c of s.campaigns){for(const k of ['area','neighborhood','zip','timezone','estimatedCents','date','time','now'])delete c[k];}
+ for(const b of s.bookings){for(const k of ['at','date','time','createdAt'])delete b[k];}
+ return s;
+}
+function save(s){const raw=JSON.stringify(minimize(s));if(typeof localStorage==='undefined')memory=raw;else localStorage.setItem(KEY,raw);return s;}
+function reset(){const s=empty();save(s);return s;}
+function normalizePhone(v){const raw=String(v??'').trim();if(!/^\+?[\d ()-]+$/.test(raw))throw Error('Use a fictional US telephone number.');let n=raw.replace(/\D/g,'');if(n.length===10)n='1'+n;if(!/^120255501\d{2}$/.test(n))throw Error('Simulation only: use 202-555-0100 through 202-555-0199. Real numbers are disabled.');return '+'+n;}
+const isFictional=phone=>/^\+120255501\d{2}$/.test(phone);
+function normalizeImportedPhone(v){
+ let raw=String(v??'').trim();
+ if(/^\d+(?:\.\d+)?[eE]\+?\d+$/.test(raw)){const n=Number(raw);if(!Number.isSafeInteger(n))throw Error('Invalid numeric telephone.');raw=String(n);}
+ if(/^\d+\.0+$/.test(raw))raw=raw.split('.')[0];
+ if(!/^\+?[\d ()-]+$/.test(raw))throw Error('Invalid phone format; use a US/NANP number.');
+ let n=raw.replace(/\D/g,'');if(n.length===10)n='1'+n;
+ if(!/^1[2-9]\d{2}[2-9]\d{6}$/.test(n))throw Error('Expected a 10-digit US/NANP number or +1 country code.');
+ return '+'+n;
+}
+function contact(s,cid){const c=s.contacts.find(x=>x.id===cid);if(!c)throw Error('Customer not found.');return c;}
+function addContact(s,input){
+ const phone=normalizePhone(input.phone),name=clean(input.name),st=clean(input.state,2).toUpperCase(),city=clean(input.city);
+ if(!name||!states.includes(st)||!city)throw Error('Name, state and city are required.');
+ if(s.contacts.some(c=>c.phone===phone))throw Error('This number already exists; duplicates cannot be imported.');
+ const c={id:id(),name,phone,state:st,city,consent:input.consent===true,verified:input.verified===true,source:clean(input.source||'simulation form',80),suppressed:s.suppression.includes(phone),consentRecordedAt:input.consent===true?stamp():null,consentWording:input.consent===true?'SIMULATION ONLY: agreed to simulated promotional messages; no real SMS; reply STOP to unsubscribe; no purchase required.':null};
+ if(c.suppressed){c.consent=false;c.verified=false;c.consentRecordedAt=null;}
+ s.contacts.push(c);return c;
+}
+function suppress(s,cid){const c=contact(s,cid);c.suppressed=true;c.consent=false;if(!s.suppression.includes(c.phone))s.suppression.push(c.phone);s.events.push({id:id(),contactId:cid,type:'stop',at:stamp()});return c;}
+/* RFC-style quoted CSV parser; no Excel macros or external dependencies. */
+function csvRows(text){let rows=[],row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(!quoted&&(ch===','||ch==='\n')){row.push(cell);cell='';if(ch==='\n'){rows.push(row);row=[];}}else if(ch!=='\r'||quoted)cell+=ch;}if(quoted)throw Error('Unclosed CSV quote.');if(cell||row.length){row.push(cell);rows.push(row);}return rows.filter(r=>r.some(x=>x.trim()));}
+const yes=v=>/^(true|yes|y|1|verified)$/i.test(String(v??'').trim());
+const yesConsent=v=>/^(true|yes|y|1|opted in|opted-in|consented)$/i.test(String(v??'').trim());
+/* Imported numbers can be real records, but not recipients in this simulator. Phone verification is NOT marketing consent. */
+function importRows(s,rows,mapping,options={}){
+ if(!Array.isArray(rows)||rows.length<1||rows.length>5001)throw Error('Select a worksheet with up to 5,000 data rows.');
+ if(!Number.isInteger(mapping.phone)||mapping.phone<0||mapping.phone>=rows[0].length)throw Error('Map the phone-number column.');
+ let imported=0,skipped=0,errors=[];
+ const keys=['name','phone','state','city','verified','consent','consentSource','consentWording'];
+ function value(row,k){const i=mapping[k];return Number.isInteger(i)&&i>=0?String(row[i]??'').trim():'';}
+ for(let i=1;i<rows.length;i++){
+  const row=rows[i];if(!Array.isArray(row)||!row.some(v=>String(v??'').trim()))continue;
+  try{
+   const v=Object.fromEntries(keys.map(k=>[k,value(row,k)])),phone=normalizeImportedPhone(v.phone);
+   if(s.contacts.some(c=>c.phone===phone))throw Error('Duplicate number; original record preserved.');
+   let st=v.state.toUpperCase();if(st&&!states.includes(st))st='';
+   let consent=Boolean(yesConsent(v.consent)&&v.consentSource&&v.consentWording&&v.consentWording.length<=4000&&v.consentSource.length<=250);
+   const suppressed=s.suppression.includes(phone);
+   const c={id:id(),name:clean(v.name)||'Imported contact',phone,state:st,city:clean(v.city),verified:options.verifiedList===true||yes(v.verified),verificationSource:options.verifiedList===true?'Owner-attested company list':yes(v.verified)?'Worksheet verification field':null,consent:consent&&!suppressed,consentRecordedAt:consent&&!suppressed?stamp():null,consentSource:consent?v.consentSource:null,consentWording:consent?v.consentWording:null,source:'Excel/CSV import',suppressed,imported:true,realRecord:!isFictional(phone)};
+   s.contacts.push(c);imported++;
+  }catch(e){skipped++;if(errors.length<50)errors.push('Row '+(i+1)+': '+e.message);}
+ }
+ return {imported,skipped,errors};
+}
+function importCsv(s,text){
+ if(typeof text!=='string'||text.length>200000)throw Error('CSV exceeds 200 KB.');
+ const rows=csvRows(text.replace(/^\uFEFF/,''));if(!rows.length)throw Error('CSV is empty.');
+ const head=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z0-9]/g,''));
+ const aliases={phone:['phone','phonenumber','mobile','mobilenumber','cell','cellphone','contactnumber','telephone'],name:['name','fullname','customername'],state:['state','st'],city:['city','town']};
+ const mapping=Object.fromEntries(Object.entries(aliases).map(([k,a])=>[k,head.findIndex(x=>a.includes(x))]));
+ return importRows(s,rows,mapping,{verifiedList:false});
+}
+function segmentCount(text){const gsm="@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";const ext="^{}\\[~]|€\f";let units=0;for(const c of text){if(gsm.includes(c))units++;else if(ext.includes(c))units+=2;else return text.length<=70?1:Math.ceil(text.length/67);}return units<=160?1:Math.ceil(units/153);}
+const eq=(a,b)=>clean(a).toLowerCase()===clean(b).toLowerCase();
+function hourAt(at,tz){return Number(new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',hourCycle:'h23'}).format(new Date(at)));}
+// Infer conservative state-wide daytime windows without storing a customer's time zone.
+const EAST='America/New_York',CENTRAL='America/Chicago',MOUNTAIN='America/Denver',PACIFIC='America/Los_Angeles';
+const stateZones={};
+for(const st of 'CT DC DE GA MA MD ME NC NH NJ NY OH PA RI SC VA VT WV'.split(' '))stateZones[st]=[EAST];
+for(const st of 'AL AR IA IL LA MN MO MS OK WI'.split(' '))stateZones[st]=[CENTRAL];
+for(const st of 'CO MT NM UT WY'.split(' '))stateZones[st]=[MOUNTAIN];
+for(const st of 'CA NV WA'.split(' '))stateZones[st]=[PACIFIC];
+for(const st of 'FL IN KY MI TN'.split(' '))stateZones[st]=[EAST,CENTRAL];
+for(const st of 'KS NE ND SD TX'.split(' '))stateZones[st]=[CENTRAL,MOUNTAIN];
+for(const st of 'ID OR'.split(' '))stateZones[st]=[MOUNTAIN,PACIFIC];
+stateZones.AZ=['America/Phoenix',MOUNTAIN];stateZones.AK=['America/Anchorage','America/Adak'];stateZones.HI=['Pacific/Honolulu'];
+// Demo-only clock: fixed safe daytime hour, today's UTC date. Tests may override.
+// A future live gateway must use actual recipient local time and compliance checks.
+function demoClock(){const d=new Date();d.setUTCHours(19,0,0,0);return d.toISOString();}
+function preview(s,filter){
+ const at=stamp(filter.now??demoClock()),ms=Date.parse(at),st=clean(filter.state,2).toUpperCase(),city=clean(filter.city),body=clean(filter.message,1000);
+ if(!states.includes(st))throw Error('Select a valid state.');
+ if(!body)throw Error('Enter your campaign message.');
+ if(!/\bSTOP\b/i.test(body))throw Error('Include a STOP unsubscribe instruction.');
+ if(!providers.includes(s.settings.provider))throw Error('Choose an available simulated provider.');
+ const segments=segmentCount(body);
+ const eligible=[],excluded=[];
+ for(const c of s.contacts){
+  let reason='';
+  if(c.state!==st||(city&&!eq(c.city,city)))reason='Outside service area';
+  else if(c.suppressed||s.suppression.includes(c.phone))reason='Permanently unsubscribed';
+  else if(!isFictional(c.phone))reason='Real customer record — simulation sending disabled';
+  else if(!c.consent||!c.verified)reason='No verified marketing consent';
+  else if(!c.city||!stateZones[c.state])reason='Missing service location';
+  else if(stateZones[c.state].some(tz=>hourAt(at,tz)<9||hourAt(at,tz)>=18))reason='Outside 9 AM–6 PM local time';
+  else if(s.messages.some(m=>m.contactId===c.id&&Date.parse(m.at)>ms))reason='Simulation date precedes a previous send';
+  if(reason)excluded.push({contact:c,reason});else eligible.push(c);
+ }
+ return {eligible,excluded,segments,at,body,simulated:true};
+}
+function send(s,campaign){
+ const p=preview(s,campaign),cid=clean(campaign.id,100)||id();
+ if(s.campaigns.some(c=>c.id===cid))throw Error('Campaign has already been simulated.');
+ const body=p.body,provider=s.settings.provider;
+ s.campaigns.push({id:cid,state:campaign.state,city:campaign.city||'',message:body,at:p.at,provider,simulated:true,recipientCount:p.eligible.length});
+ for(const c of p.eligible)s.messages.push({id:id(),contactId:c.id,campaignId:cid,at:p.at,segments:p.segments,status:'simulated-sent',provider});
+ return {sent:p.eligible.length,skipped:p.excluded.length,campaignId:cid};
+}
+function event(s,cid,type){const c=contact(s,cid);if(type==='stop')return suppress(s,cid);if(!isFictional(c.phone))throw Error('Engagement simulation is restricted to fictional contacts.');if(!['delivered','click','reply','booked'].includes(type))throw Error('Invalid simulated event.');let e={id:id(),contactId:c.id,type,at:stamp(),simulated:true};s.events.push(e);if(type==='booked')s.bookings.push({id:id(),contactId:c.id,status:'simulated-request',service:'Demo wash'});if(type==='delivered'){let m=[...s.messages].reverse().find(m=>m.contactId===cid);if(m)m.status='simulated-delivered';}return e;}
+function tier(s,cid){contact(s,cid);const e=s.events.filter(x=>x.contactId===cid);return e.some(x=>x.type==='booked')?1:e.some(x=>x.type==='click'||x.type==='reply')?2:e.some(x=>x.type==='delivered')?3:null;}
+function sample(s){
+ const rows=[['Avery Demo','0101','FL','Orlando',true],['Jordan Demo','0102','FL','Orlando',true],['Morgan Demo','0103','FL','Orlando',false],['Taylor Demo','0104','TN','Nashville',true]];
+ for(const [name,suffix,state,city,verified] of rows){if(s.contacts.some(c=>c.phone==='+1202555'+suffix))continue;addContact(s,{name,phone:'202-555-'+suffix,state,city,consent:verified,verified,source:'fictional demo'});}
+ return s;
+}
+return {states,providers,load,save,reset,normalizePhone,normalizeImportedPhone,addContact,importCsv,importRows,suppress,preview,send,event,tier,sample,segmentCount};
+});
+
+</script>
+<script>
+"use strict";
+/* UI deliberately communicates only with the in-process simulator. There is no
+ * carrier or gateway connection, and no external network request. */
+(function () {
+  const W = window.WashCore;
+  const root = document.getElementById("page");
+  const status = document.getElementById("status");
+  if (!W) {
+    status.hidden = false;
+    status.className = "notice error";
+    status.textContent = "The simulation engine could not be loaded. Reinstall the supplied app files.";
+    return;
+  }
+
+  let state;
+  try {
+    state = W.load();
+  } catch (err) {
+    status.hidden = false;
+    status.className = "notice error";
+    status.textContent = "Local data could not be opened. Check that app storage is available. To delete all local contact and simulation records, use the reset button below.";
+    const resetApproval = document.createElement("label");
+    resetApproval.className = "check";
+    const approve = document.createElement("input");
+    approve.type = "checkbox";
+    resetApproval.append(approve, document.createTextNode("I understand that resetting erases all locally stored records."));
+    root.append(resetApproval);
+    const resetButton = document.createElement("button");
+    resetButton.type = "button";
+    resetButton.className = "danger full";
+    resetButton.textContent = "Delete local data and reset";
+    resetButton.disabled = true;
+    approve.addEventListener("change",()=>{resetButton.disabled=!approve.checked;});
+    resetButton.addEventListener("click", () => {
+      if(!approve.checked) return;
+      try {
+        W.reset();
+        location.reload();
+      } catch (_) {
+        status.textContent = "Storage is still unavailable. Enable local storage in your browser or check the app's storage settings, then reopen the simulator.";
+      }
+    });
+    root.append(resetButton);
+    return;
+  }
+  let currentPage = "dashboard";
+  let search = "";
+  let campaign = {};
+  const providers = [["sms-gate", "SMS Gate"], ["textbee", "TextBee"], ["httpsms", "httpSMS"], ["msggo", "MsgGo"]];
+  const stateLabels = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"Washington, DC",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+  const stateOptions = W.states.map(s => [s,stateLabels[s] || s]);
+  const providerName = key => (providers.find(p=>p[0]===key)||providers[0])[1];
+  const count = x => Array.isArray(x) ? x.length : Number(x || 0);
+  let seq = 0;
+
+  function el(tag, className, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function append(parent, ...children) {
+    children.flat().filter(Boolean).forEach(c => parent.append(c));
+    return parent;
+  }
+  function box(className, ...children) { return append(el("div",className),...children); }
+  function button(label, className, action) {
+    const b = el("button",className || "secondary",label);
+    b.type = "button";
+    if (action) b.addEventListener("click",action);
+    return b;
+  }
+  function submitButton(label) {
+    const b = el("button","primary full",label);
+    b.type = "submit";
+    return b;
+  }
+  function heading(title, caption) {return box("section-header",el("h1",null,title),el("p","subtitle",caption));}
+  function card(title,...children) {return box("card",box("card-title",el("h2",null,title)),...children);}
+  function pill(label, color) {return el("span","badge "+(color||""),label);}
+  function empty(title, body) {return box("empty",el("strong",null,title),el("span",null,body));}
+  function callout(text, warn) {return el("p","callout"+(warn?" warning":""),text);}
+  function detail(label,value) {return box("detail-row",el("span",null,label),el("strong",null,value));}
+  function field(label, value, options={}) {
+    let input;
+    if (options.options) {
+      input = el("select","input");
+      options.options.forEach(([key, name]) => {
+        const opt = el("option",null,name);
+        opt.value = key;
+        input.append(opt);
+      });
+      input.value = value || "";
+    } else if(options.multiline) {
+      input = el("textarea","input");
+      input.value = value || "";
+      if(options.rows) input.rows=options.rows;
+    } else {
+      input = el("input","input");
+      input.type = options.type || "text";
+      input.value = value ?? "";
+    }
+    input.id = "field-"+(++seq);
+    input.name = options.name || input.id;
+    if(options.required) input.required = true;
+    if(options.placeholder) input.placeholder = options.placeholder;
+    if(options.min!==undefined) input.min=options.min;
+    if(options.max!==undefined) input.max=options.max;
+    if(options.step!==undefined) input.step=options.step;
+    if(options.maxLength) input.maxLength=options.maxLength;
+    if(options.inputmode) input.inputMode=options.inputmode;
+    if(options.readonly) input.readOnly=true;
+    const labelNode = el("label",null,label);
+    labelNode.htmlFor = input.id;
+    return { input, node:box("field"+(options.wide?" wide":""),labelNode,input,options.help?el("span","hint",options.help):null) };
+  }
+  function checkbox(label, checked=false) {
+    const node = el("label","check");
+    const input = el("input");
+    input.type = "checkbox"; input.checked=checked;
+    append(node,input,el("span",null,label));
+    return {node,input};
+  }
+  function notify(text,error=false) {
+    status.hidden=false; status.className="notice"+(error?" error":""); status.textContent=text;
+    status.scrollIntoView({block:"nearest",behavior:"instant"});
+  }
+  function perform(fn, text, rerender=true) {
+    try {
+      const result=fn(); W.save(state);
+      if(rerender) render();
+      if(text) notify(typeof text==="function"?text(result):text);
+      return result;
+    } catch(e) {notify(e && e.message?e.message:"That action could not be completed.",true);}
+  }
+  function go(page) {
+    currentPage=page; status.hidden=true; status.textContent="";
+    render();
+    document.getElementById("main").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  function contactName(id) {const c=state.contacts.find(x=>x.id===id); return c?c.name:"Unknown demo contact";}
+  function tierInfo(c) {
+    if(c.suppressed) return ["Unsubscribed","bad"];
+    if(!isFictional(c)) return ["Local record · no sending",""];
+    if(!c.verified||!c.consent) return ["Awaiting consent","warn"];
+    const t=W.tier(state,c.id);
+    return t===1?["Tier 1 · Booked","good"]:t===2?["Tier 2 · Engaged","blue"]:t===3?["Tier 3 · Delivered",""]:["New subscriber","good"];
+  }
+  function metric(label,value,desc) {return box("metric",el("div","label",label),el("div","number",value),el("div","description",desc));}
+  function listRow(name,desc,label,labelType) {return box("list-row",box("name-wrap",el("strong",null,name),el("div","small",desc)),label?pill(label,labelType):null);}
+  // Only reserved 202-555-01xx test numbers are eligible for simulations.
+  function isFictional(c) {
+    const digits=String(c.phone||"").replace(/\D/g,"");
+    return /^1?20255501\d{2}$/.test(digits);
+  }
+  function activeContacts() {return state.contacts.filter(c=>isFictional(c)&&c.consent&&c.verified&&!c.suppressed);}
+
+  function dashboard() {
+    const demo=button("Create campaign","primary",()=>go("campaign"));
+    const hero=box("hero",el("h1",null,state.settings.businessName||"Your mobile wash"),el("p",null,"Manage local campaigns and bookings entirely on your Android device."),demo);
+    const metrics=box("metric-grid",
+      metric("Subscribers",activeContacts().length,"Verified, opted in"),
+      metric("Messages",count(state.messages),"Simulated only"),
+      metric("Bookings",count(state.bookings),"Demo requests"),
+      metric("Local records",state.contacts.length,"Stored on device")
+    );
+    const tiers=box("tier-grid");
+    for(const [t,label] of [[1,"Booked"],[2,"Engaged"],[3,"Delivered"]]) {
+      tiers.append(box("tier",el("strong",null,activeContacts().filter(c=>W.tier(state,c.id)===t).length),el("span",null,label)));
+    }
+    const population=card("Customer tiers",tiers,el("p","hint","Unranked subscribers and opted-out contacts are not shown in these three engagement tiers."));
+    const attempts=state.messages.slice(-4).reverse();
+    const activity=card("Recent simulated messages",attempts.length?box("list",attempts.map(m=>listRow(contactName(m.contactId),"Simulated message",m.status||"Simulated",m.status==="delivered"?"good":""))):empty("No messages yet","Add sample data and create a campaign."));
+    const setup=card("Get started",el("p","small","Import contacts into your local directory, or add fictional US test contacts to try campaigns. The app never transmits SMS or accesses your SIM card."),box("actions",button("Load sample contacts","secondary",()=>{
+      perform(()=>W.sample(state),"Fictional demo contacts loaded.");
+      const c=activeContacts()[0];
+      if(c) campaign={state:c.state,city:c.city};
+    }),button("Add demo contact","secondary",()=>go("customers"))));
+    root.append(hero,metrics,box("split",population,activity),setup);
+  }
+
+  function campaignPage() {
+    root.append(heading("Create campaign","Choose a state and city, preview and approve. No SMS will be sent."));
+    if(!activeContacts().length) root.append(callout("No verified demo subscribers are available. Add or load sample contacts first.",true));
+    const first=activeContacts()[0];
+    const defaultName=state.settings.businessName||"Mobile Car Wash";
+    const st=field("State",campaign.state||first?.state||"DC",{options:stateOptions,required:true});
+    const city=field("City",campaign.city??first?.city??"",{placeholder:"e.g. Washington",maxLength:80});
+    const msg=field("Message",campaign.message??defaultName+": We're in your area today! Basic wash $25, full wash $45. Reply STOP to unsubscribe.",{multiline:true,rows:5,required:true,maxLength:1000,wide:true});
+    const confirmBox=el("div");
+    const form=el("form"); form.id="campaign-form";
+    const inputs=[st,city,msg];
+    function readCampaign() {
+      return {state:st.input.value,city:city.input.value.trim(),message:msg.input.value};
+    }
+    function clearPreview() {confirmBox.replaceChildren(); campaign=readCampaign();}
+    inputs.forEach(x=>x.input.addEventListener("input",clearPreview));
+    st.input.addEventListener("change",()=>{
+      city.input.value="";
+      clearPreview();
+    });
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      campaign=readCampaign();
+      confirmBox.replaceChildren();
+      try {
+        const p=W.preview(state,campaign);
+        const n=count(p.eligible), excluded=Array.isArray(p.excluded)?p.excluded:[];
+        const previewCard=card("Campaign preview",
+          box("preview-box",el("div",null,campaign.message)),
+          detail("Eligible recipients",n),
+          detail("Excluded contacts",excluded.length),
+          detail("Segments per SMS",p.segments),
+          detail("Provider simulation",providerName(state.settings.provider)),
+          callout("State review is bypassed only in this offline simulator. The user must verify state rules and carrier authorization before any future live integration.",true)
+        );
+        const eligibility=el("details"); eligibility.append(el("summary",null,"View recipients and exclusions"));
+        eligibility.append(el("h3",null,"Eligible"));
+        eligibility.append(p.eligible.length?box("list",p.eligible.map(c=>listRow(c.name,c.phone,"Eligible","good"))):empty("None eligible","Choose a different state or city, or add eligible sample contacts."));
+        eligibility.append(el("h3",null,"Excluded"));
+        eligibility.append(excluded.length?box("list",excluded.map(x=>listRow(x.contact.name,x.reason,"Skipped","warn"))):el("p","small","No excluded contacts."));
+        previewCard.append(eligibility);
+        const confirm=checkbox("I approve this preview and understand that this is a fictional campaign.");
+        previewCard.append(confirm.node);
+        const send=button("Confirm simulated campaign","primary full",()=>{
+          if(!confirm.input.checked) {notify("Confirm the simulated campaign before continuing.",true);return;}
+          perform(()=>W.send(state,campaign),r=>"Simulation completed: "+count(r.sent)+" messages, "+count(r.skipped)+" skipped. No real SMS sent.");
+        });
+        send.disabled=true;
+        confirm.input.addEventListener("change",()=>{send.disabled=!(confirm.input.checked&&n>0);});
+        previewCard.append(box("actions",send));
+        confirmBox.append(previewCard);
+        confirmBox.scrollIntoView({block:"nearest",behavior:"instant"});
+      } catch(err){notify(err.message||"Could not preview campaign.",true);}
+    });
+    form.append(box("form-grid two",inputs.map(x=>x.node)),box("actions",submitButton("Preview campaign")));
+    root.append(card("Campaign details",form),confirmBox);
+    const history=state.campaigns.slice(-10).reverse();
+    root.append(card("Campaign history",history.length?box("list",history.map(c=>listRow([c.city,c.state].filter(Boolean).join(", ")||"Simulated campaign",c.recipientCount==null?"Simulated campaign":c.recipientCount+" simulated recipient(s)",c.status||"Simulated",""))):empty("Nothing sent yet","Approved simulations will appear here.")));
+  }
+
+  function spreadsheetImport() {
+    const container=el("div");
+    const picker=el("input","input");
+    picker.type="file";
+    picker.accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv";
+    picker.id="import-file-"+(++seq);
+    const pickerLabel=el("label",null,"Choose spreadsheet (.xlsx or .csv)");
+    pickerLabel.htmlFor=picker.id;
+    const fileStatus=el("p","hint","Older .xls files must be converted to .xlsx or CSV first.");
+    fileStatus.setAttribute("role","status");
+    const workbookView=el("div","import-workbook");
+    const verified=checkbox("I confirm this list contains phone numbers whose ownership was previously verified. This does not grant marketing consent.");
+    const fields=[
+      ["phone","Phone number",["phone","phonenumber","mobile","mobilenumber","cell","cellphone","cellnumber","telephone","contactnumber","contactphone","number","smsnumber"]],
+      ["name","Full name",["name","fullname","contactname","customername","customer","clientname","recipientname"]],
+      ["state","State",["state","statecode","region","usstate"]],
+      ["city","City",["city","town","municipality"]],
+      ["verified","Phone verified flag (optional)",["verified","phoneverified","phoneverification","verification","isverified"]],
+      ["consent","Marketing consent flag (optional)",["consent","marketingconsent","optin","optedin","smsconsent","marketingoptin"]],
+      ["consentSource","Consent source (optional)",["consentsource","optinsource","source"]],
+      ["consentWording","Exact consent wording (optional)",["consentwording","consenttext","consentlanguage","optinwording","consentstatement"]]
+    ];
+    const keyNormalize=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+    let readToken=0;
+    function defaultMapping(header) {
+      const normalized=header.map(keyNormalize);
+      return Object.fromEntries(fields.map(([key,,aliases])=>[key,normalized.findIndex(h=>aliases.includes(h))]));
+    }
+    function sheetView(sheet) {
+      const selected=Array.isArray(sheet.rows)?sheet.rows:[];
+      const mapPane=el("div","import-mapping");
+      if(selected.length<2) {
+        mapPane.append(empty("No data rows","Select a sheet with a header and at least one row."));
+        return mapPane;
+      }
+      const headers=selected[0].map((h,i)=>String(h||"").trim()||"Unnamed column "+(i+1));
+      const defaults=defaultMapping(headers);
+      const options=[["-1","Not mapped"],...headers.map((h,i)=>[String(i),(i+1)+". "+h])];
+      const controls=fields.map(([key,label])=>({key,label,...field(label,String(defaults[key]),{options,required:key==="phone"})}));
+      const mapping=()=>Object.fromEntries(controls.map(({key,input})=>[key,Number(input.value)]));
+      const preview=el("div");
+      const report=el("p","hint");
+      report.setAttribute("role","status");
+      function paintPreview() {
+        preview.replaceChildren();
+        const map=mapping();
+        const columns=fields.filter(([key])=>map[key]>=0);
+        const count=selected.length-1;
+        report.textContent=count+" data row"+(count===1?"":"s")+" · "+columns.length+" mapped column"+(columns.length===1?"":"s");
+        if(!columns.length){preview.append(empty("No mapped fields","Map your spreadsheet columns to customer fields."));return;}
+        const table=el("table","import-table");
+        const head=el("thead"),tr=el("tr");
+        for(const [,label] of columns) tr.append(el("th",null,label.replace(" (optional)","")));
+        head.append(tr);table.append(head);
+        const body=el("tbody");
+        for(const row of selected.slice(1,6)) {
+          const line=el("tr");
+          for(const [key] of columns) line.append(el("td",null,String(row[map[key]]??"").trim()||"—"));
+          body.append(line);
+        }
+        table.append(body);
+        const wrap=box("table-scroll",table);
+        wrap.tabIndex=0;
+        wrap.setAttribute("aria-label","Preview up to five mapped spreadsheet rows");
+        preview.append(el("h3",null,"Preview (first "+Math.min(5,count)+" rows)"),wrap);
+      }
+      controls.forEach(f=>f.input.addEventListener("change",paintPreview));
+      paintPreview();
+      const doImport=button("Import mapped contacts","primary full",()=>{
+        const map=mapping();
+        if(map.phone<0){notify("Map a phone number column first.",true);return;}
+        perform(()=>W.importRows(state,selected,map,{verifiedList:verified.input.checked}),r=>{
+          const errs=Array.isArray(r.errors)?r.errors.slice(0,3).join("; "):"";
+          return "Imported "+count(r.imported)+"; skipped "+count(r.skipped)+". Real numbers stay in the local directory only."+(errs?" "+errs:"");
+        });
+      });
+      mapPane.append(el("h3",null,"Map spreadsheet columns"),el("p","hint","Select the matching column for each contact field. The first row is used for column headers. Use two-letter US state codes and city names for geographical targeting."),box("form-grid two",controls.map(f=>f.node)),report,preview,callout("A verified-phone list is not an opted-in list. Importing marketing consent requires its own explicit YES/TRUE flag plus source and exact wording. The record is flagged, not independently verified.",true),verified.node,box("actions",doImport));
+      return mapPane;
+    }
+    picker.addEventListener("change",async()=>{
+      const token=++readToken;
+      workbookView.replaceChildren();
+      verified.input.checked=false;
+      const file=picker.files&&picker.files[0];
+      if(!file){fileStatus.textContent="Choose a .xlsx or .csv file.";return;}
+      if(/\.xls$/i.test(file.name)) {fileStatus.textContent="Older .xls files are not supported. Convert to .xlsx or CSV and choose again.";return;}
+      fileStatus.textContent="Reading "+file.name+" locally…";
+      try {
+        if(!window.WashExcel||typeof window.WashExcel.read!=="function") throw Error("The local spreadsheet reader is unavailable. Reinstall the app files.");
+        const workbook=await window.WashExcel.read(file);
+        if(token!==readToken)return;
+        if(!workbook||!Array.isArray(workbook.sheets)||!workbook.sheets.length) throw Error("No readable sheets were found.");
+        const sheets=workbook.sheets;
+        fileStatus.textContent=file.name+" · "+sheets.length+" sheet"+(sheets.length===1?"":"s")+" loaded locally";
+        const choose=field("Workbook sheet","0",{options:sheets.map((sheet,i)=>[String(i),sheet.name||"Sheet "+(i+1)])});
+        const content=el("div");
+        function changeSheet(){verified.input.checked=false;content.replaceChildren(sheetView(sheets[Number(choose.input.value)]));}
+        choose.input.addEventListener("change",changeSheet);
+        workbookView.append(choose.node,content);
+        changeSheet();
+      } catch(err) {
+        if(token!==readToken)return;
+        workbookView.replaceChildren();
+        fileStatus.textContent=err.message||"Could not read spreadsheet.";
+        notify(fileStatus.textContent,true);
+      }
+    });
+    container.append(box("field",pickerLabel,picker,fileStatus),callout("Files are read on this device. Real phone numbers can be stored as contact records but cannot participate in simulated SMS campaigns. Imported consent flags need separate source and wording and are not independently verified."),workbookView);
+    return container;
+  }
+
+  function customersPage() {
+    root.append(heading("Customers","Manage offline contact records, consent and demo engagement."));
+    const form=el("form");
+    const name=field("Full name","",{required:true,maxLength:80,placeholder:"Alex Demo"});
+    const phone=field("Fictional test phone","",{required:true,type:"tel",placeholder:"202-555-0100",help:"Only reserved 202-555-0100 through 202-555-0199 are accepted."});
+    const st=field("State","DC",{options:stateOptions,required:true});
+    const city=field("City","",{placeholder:"Washington",maxLength:80,required:true});
+    const source=field("Opt-in source","form",{options:[["form","Local signup form"],["qr","QR registration (simulated)"],["whatsapp","WhatsApp link (simulated)"],["in-person","In person"]]});
+    const consent=checkbox("I agree to receive promotional texts from "+(state.settings.businessName||"Mobile Car Wash")+" in this simulator only. No real SMS are sent. Reply STOP to opt out. Consent is not required to purchase.");
+    const verification=checkbox("Simulate verification of this fictional subscriber.");
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      if(!consent.input.checked||!verification.input.checked){
+        notify("A new simulated subscriber requires explicit consent and verification.",true);return;
+      }
+      perform(()=>W.addContact(state,{name:name.input.value,phone:phone.input.value,state:st.input.value,city:city.input.value,source:source.input.value,consent:true,verified:true}),"Fictional subscriber added.");
+    });
+    form.append(box("form-grid two",name.node,phone.node,st.node,city.node,source.node,box("wide",consent.node),box("wide",verification.node)),box("actions",submitButton("Save demo subscriber")));
+    const register=el("details");register.open=state.contacts.length===0;register.append(el("summary",null,"Add a simulated subscriber"),form,callout("This is a local form. A publicly hosted sign-up page or QR link will be added only after deployment is approved."));
+    const imp=el("details");imp.append(el("summary",null,"Import Excel or CSV contacts"),spreadsheetImport());
+    root.append(card("Registration",register,imp,box("actions",button("Load sample contacts","secondary",()=>perform(()=>W.sample(state),"Fictional demo contacts loaded.")))));
+    const filter=field("Find a customer",search,{placeholder:"Search name, number, city or state"});
+    const customerList=el("div");
+    let showLimit=100;
+    function filterList() {
+      customerList.replaceChildren();
+      const needle=search.trim().toLowerCase();
+      const contacts=state.contacts.filter(c=>[c.name,c.phone,c.state,c.city].join(" ").toLowerCase().includes(needle));
+      const rankings=new Map();
+      for(const contact of contacts) rankings.set(contact.id,{tier:4,latest:0,frequency:0});
+      for(const e of state.events) {
+        if(e.type==="stop") continue;
+        const rank=rankings.get(e.contactId);
+        if(!rank)continue;
+        rank.latest=Math.max(rank.latest,Date.parse(e.at)||0);
+        rank.frequency++;
+        const tier=e.type==="booked"?1:e.type==="click"||e.type==="reply"?2:e.type==="delivered"?3:4;
+        rank.tier=Math.min(rank.tier,tier);
+      }
+      contacts.sort((a,b)=> {
+        const ar=rankings.get(a.id),br=rankings.get(b.id);
+        return Number(a.suppressed)-Number(b.suppressed)||ar.tier-br.tier||br.latest-ar.latest||br.frequency-ar.frequency||a.name.localeCompare(b.name);
+      });
+      if(!contacts.length) {customerList.append(empty("No matching customers","Add a demo subscriber or import a spreadsheet."));return;}
+      for(const c of contacts.slice(0,showLimit)) {
+        const [badge,color]=tierInfo(c);
+        const title=box("card-title",box("name-wrap",el("strong",null,c.name),el("div","small",c.phone+" · "+[c.city,c.state].filter(Boolean).join(", "))),pill(badge,color));
+        const recordText=c.imported
+          ? (c.verified?"Phone verification recorded. ":"Phone verification not recorded. ")+(c.consent?"Marketing consent flagged with evidence; not independently verified. ":"Marketing consent not established. ")+(!isFictional(c)?"Local record only; excluded from all simulations.":"Fictional simulation record.")
+          : !isFictional(c)?"Local record only; excluded from all simulations."
+          : c.verified&&c.consent?"Consent and verification recorded (simulation).":"Unverified or consent not recorded.";
+        const a=box("contact-card",title,el("p","small",recordText));
+        if(c.consentSource||c.consentWording||c.verificationSource){
+          const evidence=el("details");
+          evidence.append(el("summary",null,"Consent and verification record"));
+          if(c.verificationSource)evidence.append(detail("Verification source",c.verificationSource));
+          if(c.consentSource)evidence.append(detail("Consent source",c.consentSource));
+          if(c.consentWording)evidence.append(el("p","small",c.consentWording));
+          a.append(evidence);
+        }
+        if(!c.suppressed) {
+          const action=(label,type)=>button(label,"secondary",()=>perform(()=>W.event(state,c.id,type),"Simulated "+type+" event recorded."));
+          const controls=box("actions");
+          if(isFictional(c)&&c.verified&&c.consent) controls.append(action("Delivered","delivered"),action("Link click","click"),action("Reply","reply"),action("Book","booked"));
+          controls.append(button(isFictional(c)?"Simulate STOP":"Mark unsubscribed","danger",()=>perform(()=>W.suppress(state,c.id),"Number permanently suppressed.")));
+          a.append(controls);
+        }
+        customerList.append(a);
+      }
+      if(contacts.length>showLimit){
+        customerList.append(box("actions",button("Show more ("+showLimit+" of "+contacts.length+")","secondary full",()=>{showLimit+=100;filterList();})));
+      }
+    }
+    filter.input.addEventListener("input",()=>{search=filter.input.value;showLimit=100;filterList();});
+    filterList();
+    root.append(card("Customer directory ("+state.contacts.length+")",filter.node,customerList));
+  }
+
+  function bookingsPage() {
+    root.append(heading("Bookings","Simulated requests linked to your demo subscribers."));
+    const b=state.bookings.slice().reverse();
+    const rows=b.map(item=>listRow(contactName(item.contactId),"Demo appointment",item.status||"Requested","good"));
+    root.append(card("Requests",rows.length?box("list",rows):empty("No appointments yet","Simulate a booking from the customer directory.")));
+    root.append(card("Record a demo booking",el("p","small","Select a verified fictional subscriber to record a booking event and move them to Tier 1.")));
+    const active=activeContacts();
+    if (active.length) {
+      const sel=field("Customer",active[0].id,{options:active.map(c=>[c.id,c.name+" · "+c.phone])});
+      root.lastChild.append(sel.node,box("actions",button("Record booking request","primary full",()=>perform(()=>W.event(state,sel.input.value,"booked"),"Demo booking recorded."))));
+    } else {
+      root.lastChild.append(box("actions",button("View customers","secondary full",()=>go("customers"))));
+    }
+  }
+
+  function settingsPage() {
+    root.append(heading("Settings","Configure your local simulation. No provider credentials are needed."));
+    const form=el("form");
+    const name=field("Business name",state.settings.businessName,{required:true,maxLength:80});
+    const provider=field("Gateway behavior",state.settings.provider||"sms-gate",{options:providers,help:"Selection is for simulation only. None of these gateways is connected."});
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      if(!name.input.value.trim()) {notify("Enter a business name.",true);return;}
+      perform(()=>{
+        state.settings.businessName=name.input.value.trim();
+        state.settings.provider=provider.input.value;
+      },"Simulation settings saved.");
+    });
+    form.append(box("form-grid two",name.node,provider.node),box("actions",submitButton("Save settings")));
+    const safety=card("Safety controls",detail("Simulator SMS access","No SMS calls"),detail("Simulator network","No external requests"),detail("Sending window","Demo daytime only"),detail("Suppression","Permanent"),detail("Live messaging","Disabled"),callout("Carrier selection and state compliance must be verified separately before any production integration.",true));
+    const wipe=checkbox("I understand this deletes all local contact and simulation records, including suppression and consent history.");
+    const del=button("Reset simulation data","danger full",()=>{
+      if(!wipe.input.checked) {notify("Confirm the reset before continuing.",true);return;}
+      try {
+        W.reset(); state=W.load(); campaign={}; search="";
+        render(); notify("Local simulation data cleared.");
+      } catch(err){notify(err.message||"Reset failed.",true);}
+    });
+    del.disabled=true;wipe.input.addEventListener("change",()=>del.disabled=!wipe.input.checked);
+    root.append(card("Business preferences",form),safety,card("Reset local demo",wipe.node,box("actions",del)));
+  }
+
+  function render() {
+    root.replaceChildren();
+    document.getElementById("business-name").textContent=state.settings.businessName||"Your mobile wash";
+    document.querySelectorAll("[data-page]").forEach(b=>{
+      const active=b.dataset.page===currentPage;
+      b.classList.toggle("active",active);
+      if(active) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
+    try {
+      ({dashboard,campaign: campaignPage,customers:customersPage,bookings:bookingsPage,settings:settingsPage}[currentPage])();
+    } catch(err) {
+      root.append(empty("Unable to load this view",err.message||"Open the dashboard and try again."));
+      notify(err.message||"Could not load this page.",true);
+    }
+  }
+  document.getElementById("navigation").addEventListener("click",e=>{
+    const b=e.target.closest("[data-page]");
+    if(b) go(b.dataset.page);
+  });
+  render();
+})();
+
+</script>
+</body>
+</html>
