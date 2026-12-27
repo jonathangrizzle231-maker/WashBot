@@ -40,3 +40,12 @@
 ## Release scope
 
 All 23 v0.4 automated tests passed; no real SMS was sent. This release is an offline directory and UI/logic prototype for the approved simulation stage. Files are read locally and stored in local browser/WebView storage where supported, not encrypted by the app. No cloud sync/backup, independently validated customer consent/phone ownership, production messaging gateway, carrier/SIM selection, public website or actual APK is included. Upstream Git fetch failed certificate verification; messaging-project source integration is deferred. The optional build workflow and physical Galaxy A15 behavior remain unverified.
+
+## 0.5 — WhatsApp Edition
+- Replaced old simulated gateway selector with WhatsApp simulation; removed SMS-segment display.
+- Added an independent explicit WhatsApp consent attestation for spreadsheet imports, separate from phone ownership and generic opt-in.
+- Added one-customer manual chat preview with personalization and real-time daytime, state/city, suppression, and consent checks at open.
+- Added explicitly owner-recorded delivery, reply, and booking statuses; opening a chat does not change them.
+- Normal reset preserves suppression records; browser storage deletion does not.
+- Kept the old spreadsheet parser, fictional simulations, budget/location minimization, and no hardcoded frequency cap. Old SMS consent never becomes WhatsApp consent automatically.
+- 27 unit tests pass. Native wrapper modified but not compiled; browser test unavailable because Chromium executable is missing. No actual messages sent.
